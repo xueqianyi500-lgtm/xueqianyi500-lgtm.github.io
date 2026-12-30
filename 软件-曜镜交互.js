@@ -15,6 +15,7 @@
     githubOwner: 'xueqianyi500-lgtm',
     githubReleaseRepo: 'xueqianyi500-lgtm.github.io',
     sourceRepo: 'yugan-ios',
+    customDownloadBase: 'https://yugan0208.top/dl',
     fullFileName: 'Yugan-Full-Unsigned.ipa',
     liteFileName: 'Yugan-LiteUI-Unsigned.ipa',
     fullSizeLabel: '11.17 MB',
@@ -23,7 +24,7 @@
     liteSha256: '13bf7cbb3ba78b1aab00133e51c41a6452be1d69d317c79372a50f40cdf4cb67',
     testflightUrl: '',
     otaManifestUrl: '',
-    authApiBase: '',
+    authApiBase: 'https://yugan0208.top',
     labPreviewUrl: '下载/yugan/设计预览-Yugan粒子流光版-v4.0.html'
   }, window.YUGAN_RELEASE_CONFIG || {});
 
@@ -1432,16 +1433,27 @@
     refreshDownloadLinks(false);
 
     if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
-      const apiUrl = `https://api.github.com/repos/${RELEASE_CONFIG.githubOwner}/${RELEASE_CONFIG.githubReleaseRepo}/releases/latest`;
-      fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } })
+      const manifestUrl = RELEASE_CONFIG.customDownloadBase
+        ? RELEASE_CONFIG.customDownloadBase.replace(/\/$/, '') + '/release-manifest.json'
+        : `https://api.github.com/repos/${RELEASE_CONFIG.githubOwner}/${RELEASE_CONFIG.githubReleaseRepo}/releases/latest`;
+      fetch(manifestUrl, { headers: { Accept: 'application/json' } })
         .then((r) => (r.ok ? r.json() : null))
-        .then((rel) => {
-          if (!rel || !Array.isArray(rel.assets)) return;
-          if (rel.tag_name) liveReleaseData.tag = rel.tag_name;
-          const fullAsset = rel.assets.find((a) => a.name === RELEASE_CONFIG.fullFileName);
-          const liteAsset = rel.assets.find((a) => a.name === RELEASE_CONFIG.liteFileName);
-          if (fullAsset) { liveReleaseData.fullUrl = fullAsset.browser_download_url; liveReleaseData.fullSize = formatBytes(fullAsset.size); }
-          if (liteAsset) { liveReleaseData.liteUrl = liteAsset.browser_download_url; liveReleaseData.liteSize = formatBytes(liteAsset.size); }
+        .then((data) => {
+          if (!data || !Array.isArray(data.assets)) return;
+          if (data.tag) liveReleaseData.tag = data.tag;
+          else if (data.tag_name) liveReleaseData.tag = data.tag_name;
+          const fullAsset = data.assets.find((a) => a.name === RELEASE_CONFIG.fullFileName);
+          const liteAsset = data.assets.find((a) => a.name === RELEASE_CONFIG.liteFileName);
+          if (fullAsset) {
+            if (fullAsset.size) liveReleaseData.fullSize = formatBytes(fullAsset.size);
+            if (fullAsset.sha256) liveReleaseData.fullSha = fullAsset.sha256;
+            if (!RELEASE_CONFIG.customDownloadBase && fullAsset.browser_download_url) liveReleaseData.fullUrl = fullAsset.browser_download_url;
+          }
+          if (liteAsset) {
+            if (liteAsset.size) liveReleaseData.liteSize = formatBytes(liteAsset.size);
+            if (liteAsset.sha256) liveReleaseData.liteSha = liteAsset.sha256;
+            if (!RELEASE_CONFIG.customDownloadBase && liteAsset.browser_download_url) liveReleaseData.liteUrl = liteAsset.browser_download_url;
+          }
           refreshDownloadLinks(false);
         })
         .catch(() => {});
