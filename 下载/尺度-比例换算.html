@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>尺度 / 鱼甘</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151719;color:#f5f6f3;font:500 15px/1.55 'Helvetica Neue','PingFang SC',sans-serif;padding:5vw 6vw}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff40;padding-bottom:2.8vw}
+b,span{color:#d1ff60}b{font-size:32px;font-style:italic;letter-spacing:-.07em;font-weight:950}
+main{display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center;margin:7vh auto;max-width:1340px}
+h1{font-size:clamp(43px,6vw,100px);letter-spacing:-.065em;margin:0;line-height:1.25}
+p{margin:15px 0 34px;color:#c4c6c5}
+label,.row{display:flex;align-items:center;gap:.75rem;margin:14px 0}
+input,select,button{font:inherit;min-height:44px;color:inherit;border:1px solid #fff4;border-radius:7px;padding:8px 13px;background:#17191b}
+input{width:6em;flex:1;min-width:0;font-variant-numeric:tabular-nums;font-size:19px}
+button,select{cursor:pointer}
+button:hover,[aria-pressed=true]{background:#d1ff60;color:#101411}
+.row{flex-wrap:wrap;gap:6px}
+article{background:#d1ff60;color:#17191b;aspect-ratio:1;display:grid;align-content:center;text-align:center;position:relative;overflow:hidden}
+output{font-size:clamp(31px,4.5vw,89px);font-weight:600;letter-spacing:-.06em;overflow-wrap:anywhere;margin:.12em 3% .5em}
+article:before,article:after{position:absolute;content:"";height:4%;left:0;right:0;top:0;background:repeating-linear-gradient(to right,#1115 0 1px,transparent 1px 2.5%)}
+article:after{top:auto;bottom:0}
+@media(max-width:770px){main{grid-template-columns:1fr;gap:4vh;margin:4vh auto}article{aspect-ratio:2.4}}
+</style></head>
+<body><header><b>YG</b>尺度　 /　 SCALE　1.0</header>
+<main><section><h1>比例换算</h1><p>在实际尺寸与图纸尺寸之间换算。</p>
+<div class="row" id="modes"><button aria-pressed="true">实物 → 图纸</button><button aria-pressed="false">图纸 → 实物</button></div>
+<label><span id="from">实物</span>尺寸<input type="number" id="len" value="3600" min="0" step="any"></label>
+<label>输入单位<select id="unit"><option>mm</option><option>cm</option><option>m</option></select>输出单位<select id="dest"><option>mm</option><option>cm</option><option>m</option></select></label>
+<label>比例　1 : <input type="number" id="den" value="50" min=".000001" step="any"></label>
+<div class="row" id="ratios"></div>
+</section><article aria-live="polite"><div id="to">图纸尺寸</div><output id="value"></output><div id="rule"></div></article></main>
+<script>
+const $=id=>document.getElementById(id),mm={mm:1,cm:10,m:1000};
+let reverse=false;
+function update(){
+ const d=$('den').valueAsNumber,l=$('len').valueAsNumber,dest=$('dest').value;
+ const z=l*mm[$('unit').value]*(reverse?d:1/d)/mm[dest];
+ const valid=d>0&&l>=0&&Number.isFinite(z);
+ $('from').textContent=reverse?'图纸':'实物';
+ $('to').textContent=reverse?'实物尺寸':'图纸尺寸';
+ $('value').textContent=valid?Number(z.toPrecision(10))+' '+dest:'请检查尺寸和比例';
+ $('rule').textContent=valid?'1 : '+d:'比例需大于零';
+ [...$('ratios').children].forEach(b=>b.setAttribute('aria-pressed',+b.value===d))
+}
+for(const n of [10,20,25,50,100,200]){
+ const b=document.createElement('button');b.textContent='1:'+n;b.value=n;b.onclick=()=>{$('den').value=n;update()};$('ratios').append(b)
+}
+const modes=[...$('modes').children];
+modes.forEach((b,i)=>b.onclick=()=>{reverse=!!i;modes.forEach(m=>m.setAttribute('aria-pressed',b===m));update()});
+document.addEventListener('input',update);update();
+</script></body></html>

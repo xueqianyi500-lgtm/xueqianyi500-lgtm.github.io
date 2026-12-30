@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs>
+    <radialGradient id="paperBg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#F6F5F1"/>
+      <stop offset="100%" stop-color="#E4E2DA"/>
+    </radialGradient>
+    <linearGradient id="sunWash" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#101113" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#paperBg)"/>
+  <rect width="900" height="600" fill="url(#sunWash)"/>
+  <path d="M0 0V600M45 0V600M90 0V600M135 0V600M180 0V600M225 0V600M270 0V600M315 0V600M360 0V600M405 0V600M450 0V600M495 0V600M540 0V600M585 0V600M630 0V600M675 0V600M720 0V600M765 0V600M810 0V600M855 0V600M900 0V600M0 0H900M0 45H900M0 90H900M0 135H900M0 180H900M0 225H900M0 270H900M0 315H900M0 360H900M0 405H900M0 450H900M0 495H900M0 540H900M0 585H900" fill="none" stroke="#101113" stroke-width="0.45" opacity="0.075"/>
+  <circle cx="450" cy="300" r="228" fill="none" stroke="#101113" stroke-width="0.7" stroke-dasharray="2 7" opacity="0.16"/>
+  <ellipse cx="452" cy="448" rx="236" ry="38" fill="#101113" opacity="0.055"/>
+  <g stroke="#14151A" stroke-width="1.15" stroke-linejoin="round"><polygon points="314,266.2 650,170.2 554,116.2 218,212.2" fill="#E2E0D9"/><polygon points="314,460 650,364 650,170.2 314,266.2" fill="#686B73"/><polygon points="218,406 314,460 314,266.2 218,212.2" fill="#E2E0D9"/><polygon points="348.2,410.98 684.2,314.98 594.6,264.58 258.6,360.58" fill="#14151A"/><polygon points="348.2,424.66 684.2,328.66 684.2,314.98 348.2,410.98" fill="#686B73"/><polygon points="258.6,374.26 348.2,424.66 348.2,410.98 258.6,360.58" fill="#E2E0D9"/><polygon points="337.2,335.11 655.14,244.27 565.54,193.87 247.6,284.71" fill="#14151A"/><polygon points="337.2,348.79 655.14,257.95 655.14,244.27 337.2,335.11" fill="#686B73"/><polygon points="247.6,298.39 337.2,348.79 337.2,335.11 247.6,284.71" fill="#E2E0D9"/><polygon points="326.2,259.24 626.08,173.56 536.48,123.16 236.6,208.84" fill="#14151A"/><polygon points="326.2,272.92 626.08,187.24 626.08,173.56 326.2,259.24" fill="#686B73"/><polygon points="236.6,222.52 326.2,272.92 326.2,259.24 236.6,208.84" fill="#E2E0D9"/><polygon points="315.2,183.37 597.02,102.85 507.42,52.45 225.6,132.97" fill="#14151A"/><polygon points="315.2,197.05 597.02,116.53 597.02,102.85 315.2,183.37" fill="#686B73"/><polygon points="225.6,146.65 315.2,197.05 315.2,183.37 225.6,132.97" fill="#E2E0D9"/><polygon points="460,90.4 490.24,81.76 458.24,63.76 428,72.4" fill="#686B73"/><polygon points="460,364 490.24,355.36 490.24,81.76 460,90.4" fill="#686B73"/><polygon points="428,346 460,364 460,90.4 428,72.4" fill="#E2E0D9"/></g>
+  <g fill="none" stroke="#121317" stroke-width="0.75" opacity="0.42">
+    <path d="M 450 18 L 450 32 M 443 25 L 457 25"/>
+    <path d="M 450 568 L 450 582 M 443 575 L 457 575"/>
+    <line x1="28" y1="300" x2="42" y2="300"/>
+    <line x1="858" y1="300" x2="872" y2="300"/>
+  </g>
+  <text x="34" y="566" font-family="SF Mono, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#121317" opacity="0.46">AXON · 03  /  FALLINGWATER   ·   FRANK LLOYD WRIGHT · 1935</text>
+</svg>

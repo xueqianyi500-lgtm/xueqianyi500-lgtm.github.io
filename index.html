@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YUGAN · 鱼甘</title>
+  <link rel="icon" type="image/svg+xml" href="图像/品牌-02流体Y.svg">
+  <link rel="stylesheet" href="曜镜-基底.css">
+  <link rel="stylesheet" href="曜镜-舞台.css">
+</head>
+<body>
+  <div id="stage" data-light="0" data-act="1" data-scene="dusk">
+    <!-- 0. 连续无阶跃光场底色 + 美术馆天窗斜影与极淡静态微粒 -->
+    <div id="sky" aria-hidden="true"></div>
+    <div id="studio-light" aria-hidden="true">
+      <div class="gallery-louvers"></div>
+    </div>
+    <div id="studio-grain" aria-hidden="true"></div>
+
+    <!-- 0.5 六幕一镜到底全屏宽银幕融景堆栈（随右上角作品悬浮窗动态热替换全部六幕与电影机位） -->
+    <div id="cinema-stack" aria-hidden="true">
+      <div class="cinema-layer is-ready" data-cinema="0">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/首页-暮室光影.jpg">
+            <img src="图像/首页-暮室融景.jpg" alt="" decoding="async" fetchpriority="high">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-hero-bottom"></div>
+      </div>
+
+      <div class="cinema-layer" data-cinema="1">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/暮室-02百叶墙影.jpg">
+            <img src="图像/暮室-融景02-百叶墙影.jpg" alt="" decoding="async">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-top-split"></div>
+      </div>
+
+      <div class="cinema-layer" data-cinema="2">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/暮室-03窗畔烛光.jpg">
+            <img src="图像/暮室-融景03-窗畔烛光.jpg" alt="" decoding="async">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-bottom-left"></div>
+      </div>
+
+      <div class="cinema-layer" data-cinema="3">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/暮室-05猫影案头.jpg">
+            <img src="图像/暮室-融景05-猫影案头.jpg" alt="" decoding="async">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-top-left"></div>
+      </div>
+
+      <div class="cinema-layer" data-cinema="4">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/暮室-08画报雪窗.jpg">
+            <img src="图像/暮室-融景08-画报雪窗.jpg" alt="" decoding="async">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-top-right"></div>
+      </div>
+
+      <div class="cinema-layer" data-cinema="5">
+        <div class="cinema-pan">
+          <picture>
+            <source media="(max-aspect-ratio: 1 / 1)" srcset="图像/暮室-07暗厅工位.jpg">
+            <img src="图像/暮室-融景07-暗厅工位.jpg" alt="" decoding="async">
+          </picture>
+        </div>
+        <div class="cinema-scrim scrim-threshold"></div>
+      </div>
+
+      <div class="cinema-vignette"></div>
+    </div>
+
+    <!-- 0.8 切换作品场景瞬间的极轻光学过门遮罩 -->
+    <div id="scene-veil" aria-hidden="true"></div>
+
+    <!-- 1. 后景巨幅字标（第 8 幕美术馆水印） -->
+    <div id="word-layer" aria-hidden="true">
+      <span>YUGAN</span>
+    </div>
+
+    <!-- 2. 单画布满帧 60fps 全 GPU 实景光场反射液态铬银雕塑层（九幕永不断线、随作品实时变色） -->
+    <canvas id="gl-canvas" aria-hidden="true"></canvas>
+    <canvas id="fb-canvas" aria-hidden="true"></canvas>
+
+    <!-- 3. 极轻量前景矢量声波丝线与 ASCII 生成艺术粒子光环画布 -->
+    <canvas id="wire-canvas" aria-hidden="true"></canvas>
+
+    <!-- 4. 第 8 幕专属：当前作品全集 3D 空间拓扑影廊（圆环 / 螺旋 / 波浪 / 聚焦 · 随作品同步换血） -->
+    <div id="viscose-gallery" aria-hidden="true">
+      <div class="vg-stage" id="vg-stage"></div>
+    </div>
+
+    <!-- 顶栏：建筑感精密分段顶栏（02 流体 Y 无外框真商标） -->
+    <header class="topbar">
+      <a class="brand" id="brand-home" href="#p1" aria-label="鱼甘个人首页，回到开场">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M 22 22 C 26 22, 34 22, 38 22 C 41 44, 51 56, 62 63 L 62 104 L 49 104 L 49 69 C 33 58, 24 43, 22 22 Z" fill="currentColor"/>
+          <path d="M 98 22 C 95 45, 83 59, 68 65 L 68 51 C 77 45, 82 35, 84 22 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-word">YUGAN</span>
+        <span class="brand-tag" aria-hidden="true">/ 鱼甘 · STUDIO OF ONE</span>
+      </a>
+
+      <div class="top-seg-bar">
+        <span class="seg-cell seg-chapter" id="top-chapter">01 / 09 · PRELUDE</span>
+        <button type="button" class="seg-cell seg-btn" id="top-stills">STILLS 09</button>
+        <button type="button" class="seg-cell seg-cta" id="top-skip">SKIP ↘</button>
+        <button type="button" class="seg-cell seg-cta" id="top-replay" hidden>REPLAY ↺</button>
+      </div>
+    </header>
+
+    <!-- 右上角作品小图悬浮切换窗：点击任意作品效果图，整站九幕实景、光场色调、WebGL 铬银与 3D 影廊同步换境 -->
+    <aside id="works-dock" aria-label="切换首页作品场景">
+      <div class="wd-head">
+        <span class="wd-status">
+          <i class="wd-dot" id="wd-dot" aria-hidden="true"></i>
+          <span class="wd-kicker">WORKS</span>
+          <strong id="wd-cur-name">01 暮室</strong>
+        </span>
+        <button type="button" class="wd-toggle" id="wd-toggle" aria-expanded="true" aria-controls="wd-grid" title="收起或展开作品小图切换窗">—</button>
+      </div>
+      <div class="wd-grid" id="wd-grid" role="group" aria-label="选择要载入首页的作品场景"></div>
+    </aside>
+
+    <!-- 九幕一镜到底贯通叙事层 -->
+    <main id="acts" aria-live="polite">
+      <!-- 01 序 -->
+      <section class="act act-01 is-vis" aria-label="第一幕：序">
+        <div class="a1-layout">
+          <div class="a1-top-meta stagger-1" aria-hidden="true">
+            <span class="meta-chip"><i class="live-dot" id="a1-dot"></i><em id="live-clock">17:49</em></span>
+            <span class="meta-line"></span>
+            <span id="a1-scene-tag">01 · DUSK CHAMBER</span>
+          </div>
+
+          <div class="a1-bottom-grid">
+            <div class="a1-headline">
+              <div class="a1-brand-row stagger-1">
+                <h1 class="a1-title">YUGAN</h1>
+                <strong class="a1-cn">鱼甘</strong>
+              </div>
+              <p class="a1-statement stagger-2" id="a1-statement">空间有形。尺度无声。<br>以光定界，以简驭繁。</p>
+            </div>
+            <div class="a1-telemetry stagger-3" aria-hidden="true">
+              <div class="tele-row"><span>SCENE</span><strong id="a1-tele-scene">01 / 暮室 · DUSK CHAMBER</strong></div>
+              <div class="tele-row"><span>MEDIUM</span><strong id="a1-tele-medium">CHROME · STILL · ORDER</strong></div>
+              <div class="tele-hint">SCROLL TO ENTER · CLICK TOP-RIGHT WORKS TO SWITCH WORLD</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 影 -->
+      <section class="act act-02" aria-label="第二幕：影">
+        <div class="a2-left">
+          <div class="cine-copy">
+            <small class="stagger-1" id="a2-kicker">02 / LIGHT · STUDY</small>
+            <h2 class="stagger-2" id="a2-h2">光定义边界。<br>影保留余白。</h2>
+            <p class="stagger-3" id="a2-sub">BOUNDARY BY INCIDENT LIGHT</p>
+          </div>
+        </div>
+        <div class="a2-right stagger-1" aria-hidden="true">
+          <span class="giant-num">02</span>
+          <span class="giant-en" id="a2-en">LIGHT</span>
+          <small>CHAPTER 02 / 09</small>
+        </div>
+      </section>
+
+      <!-- 03 度（悬浮目录胶囊首次浮现） -->
+      <section class="act act-03" aria-label="第三幕：度">
+        <div class="a3-top-note stagger-1" aria-hidden="true">
+          <span class="vf-bracket">┌</span>
+          <span>03 / PROPORTION · INDEX UNLOCKED</span>
+        </div>
+        <div class="a3-bottom">
+          <div class="cine-copy">
+            <small class="stagger-1">03 / PROPORTION</small>
+            <h2 class="stagger-2" id="a3-h2">少一分即缺。<br>多一分则溢。</h2>
+            <p class="stagger-3" id="a3-sub">EQUILIBRIUM IN STILLNESS</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 场 -->
+      <section class="act act-04" aria-label="第四幕：场">
+        <div class="a4-head">
+          <div class="cine-copy">
+            <small class="stagger-1" id="a4-kicker">04 / PRESENCE</small>
+            <h2 class="stagger-2" id="a4-h2">不事喧哗。<br>自成场域。</h2>
+          </div>
+          <div class="a4-coord stagger-2" aria-hidden="true">
+            <span id="a4-sub">35MM · DUSK ARCHIVE</span>
+            <small>STILLNESS · DEPTH · AIR</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 质 -->
+      <section class="act act-05" aria-label="第五幕：质">
+        <div class="a5-right-col">
+          <div class="a5-num-row stagger-1" aria-hidden="true">
+            <span class="a5-big">05</span>
+            <span class="a5-tag" id="a5-tag">TACTILE<br>SURFACE</span>
+          </div>
+          <div class="cine-copy">
+            <small class="stagger-1">05 / TACTILE</small>
+            <h2 class="stagger-2" id="a5-h2">触觉先于语言。<br>结构藏于表面。</h2>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 界 -->
+      <section class="act act-06" aria-label="第六幕：界">
+        <div class="a6-wrap">
+          <div class="cine-copy">
+            <small class="stagger-1">06 / THRESHOLD</small>
+            <h2 class="stagger-2" id="a6-h2">由实入微。<br>于静见动。</h2>
+            <p class="stagger-3" id="a6-sub">ENTERING LIQUID DIMENSION</p>
+          </div>
+          <div class="a6-mark stagger-2" aria-hidden="true">
+            <span>06</span>
+            <small>WAVEFORM · BRIDGE</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 融流 -->
+      <section class="act act-07" aria-label="第七幕：融流">
+        <div class="a7-copy">
+          <small class="stagger-1" id="a7-kicker">07 / DRIFT · OBSIDIAN STUDIO</small>
+          <h2 class="stagger-2" id="a7-h2">静默的材质。<br>流动的尺度。<br>克制的秩序。</h2>
+          <div class="a7-spec stagger-3" aria-hidden="true">
+            <span>LIQUID CHROME · 60FPS RAYMARCH</span>
+            <span>← / → MORPH · CLICK TO RIPPLE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 影廊与映白 -->
+      <section class="act act-08" aria-label="第八幕：影廊与映白">
+        <div class="a8-left stagger-2">
+          <div class="mode-rail" role="group" aria-label="切换三维影廊空间拓扑">
+            <span class="rail-kicker">SPATIAL MODE</span>
+            <button type="button" class="mode-btn" data-mode="ring" aria-pressed="true">
+              <span class="m-arrow" aria-hidden="true">→</span>
+              <span class="m-cn">圆环</span>
+              <span class="m-en">01 RING</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="helix" aria-pressed="false">
+              <span class="m-arrow" aria-hidden="true">→</span>
+              <span class="m-cn">螺旋</span>
+              <span class="m-en">02 HELIX</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="wave" aria-pressed="false">
+              <span class="m-arrow" aria-hidden="true">→</span>
+              <span class="m-cn">波浪</span>
+              <span class="m-en">03 WAVE</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="focus" aria-pressed="false">
+              <span class="m-arrow" aria-hidden="true">→</span>
+              <span class="m-cn">聚焦</span>
+              <span class="m-en">04 FOCUS</span>
+            </button>
+          </div>
+
+          <div class="form-strip" role="group" aria-label="切换中央金属雕塑形态">
+            <span class="rail-kicker">CHROME FORM</span>
+            <div class="form-strip-row">
+              <button type="button" class="form-btn" data-form="fluid" aria-pressed="true">液滴</button>
+              <button type="button" class="form-btn" data-form="torus" aria-pressed="false">弦环</button>
+              <button type="button" class="form-btn" data-form="monolith" aria-pressed="false">棱阵</button>
+              <button type="button" class="form-btn" data-form="vault" aria-pressed="false">穹镜</button>
+            </div>
+            <small id="form-spec">SURFACE TENSION · 06 ORBS</small>
+          </div>
+        </div>
+
+        <aside class="a8-index stagger-3" aria-label="当前作品影像索引">
+          <div class="a8-index-head">
+            <span id="vg-index-title">STILLS ARCHIVE</span>
+            <strong id="vg-active-code">01 / 09</strong>
+          </div>
+          <ul class="a8-index-list" id="vg-index-list"></ul>
+          <div class="a8-focus-bar" id="vg-focus-bar">
+            <button type="button" class="vg-step-btn" id="vg-prev" aria-label="上一幅">←</button>
+            <button type="button" class="vg-view-btn" id="vg-open-full">VIEW STILL ↗</button>
+            <button type="button" class="vg-step-btn" id="vg-next" aria-label="下一幅">→</button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 09 归静 -->
+      <section class="act act-09" aria-label="第九幕：归静">
+        <div class="a9-sign">
+          <svg class="a9-mark stagger-1" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <path d="M 22 22 C 26 22, 34 22, 38 22 C 41 44, 51 56, 62 63 L 62 104 L 49 104 L 49 69 C 33 58, 24 43, 22 22 Z" fill="currentColor"/>
+            <path d="M 98 22 C 95 45, 83 59, 68 65 L 68 51 C 77 45, 82 35, 84 22 Z" fill="currentColor"/>
+          </svg>
+          <h2 class="a9-en stagger-2">YUGAN</h2>
+          <p class="a9-cn stagger-3" id="a9-cn">鱼甘</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 第三幕起首次浮现的极简悬浮胶囊（内嵌先生 08 三划锐光标，贯穿第 3–9 幕） -->
+    <div id="capsule-wrap" aria-hidden="true">
+      <button type="button" id="capsule-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="dir-overlay" tabindex="-1">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <polygon points="18,48 34,48 48,74 32,74" fill="currentColor"/>
+          <polygon points="62,20 79,20 48,100 31,100" fill="currentColor"/>
+          <polygon points="88,20 104,20 86,66 70,66" fill="currentColor"/>
+        </svg>
+        <span>目录</span>
+      </button>
+    </div>
+
+    <!-- 底部 Dawn UI 风格精密工程刻度尺与九幕步进栏 -->
+    <footer class="bottom-bar">
+      <div class="tick-ruler" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-head" id="progress-head"></div>
+      </div>
+      <div class="bottom-row">
+        <div class="ctrl-left">
+          <button type="button" class="ctrl-btn" id="play-toggle" aria-pressed="true">Ⅱ PAUSE</button>
+          <span id="timecode">01 / 09  ·  00.0S</span>
+          <button type="button" class="ctrl-btn form-cycle-btn" id="form-cycle" title="点击或按左右键实时切换液态铬银形态">◇ 01 FLUID</button>
+        </div>
+        <nav class="step-nav" aria-label="首页九幕切换">
+          <button type="button" aria-current="true">01</button>
+          <button type="button" aria-current="false">02</button>
+          <button type="button" aria-current="false">03</button>
+          <button type="button" aria-current="false">04</button>
+          <button type="button" aria-current="false">05</button>
+          <button type="button" aria-current="false">06</button>
+          <button type="button" aria-current="false">07</button>
+          <button type="button" aria-current="false">08</button>
+          <button type="button" aria-current="false">09</button>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- 当前作品原图暗房无损赏析层 -->
+    <div id="photo-lightbox" role="dialog" aria-modal="true" aria-label="作品原图无损赏析" hidden>
+      <div class="plb-head">
+        <span id="plb-counter">01 / 09 · 暮室全境</span>
+        <button type="button" class="plb-close" id="plb-close">CLOSE ×</button>
+      </div>
+      <div class="plb-stage">
+        <button type="button" class="plb-nav plb-prev" id="plb-prev" aria-label="上一张">←</button>
+        <div class="plb-img-box">
+          <img id="plb-img" alt="">
+        </div>
+        <button type="button" class="plb-nav plb-next" id="plb-next" aria-label="下一张">→</button>
+      </div>
+      <div class="plb-foot">
+        <span id="plb-caption"></span>
+        <span>← / → SWITCH · ESC TO CLOSE</span>
+      </div>
+    </div>
+
+    <!-- 全屏零卡顿瑞士目录 -->
+    <div id="dir-overlay" role="dialog" aria-modal="true" aria-label="鱼甘作品与资料目录" hidden>
+      <div class="dir-grid-bg" aria-hidden="true"></div>
+      <svg id="dir-wire-svg" aria-hidden="true">
+        <path id="dir-wire-path" d=""></path>
+        <circle id="dir-wire-a" r="2.8" cx="-20" cy="-20"></circle>
+        <circle id="dir-wire-mid" r="2.1" cx="-20" cy="-20"></circle>
+        <circle id="dir-wire-b" r="2.8" cx="-20" cy="-20"></circle>
+      </svg>
+
+      <div class="dir-head">
+        <div class="dir-brand">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <path d="M 22 22 C 26 22, 34 22, 38 22 C 41 44, 51 56, 62 63 L 62 104 L 49 104 L 49 69 C 33 58, 24 43, 22 22 Z" fill="currentColor"/>
+            <path d="M 98 22 C 95 45, 83 59, 68 65 L 68 51 C 77 45, 82 35, 84 22 Z" fill="currentColor"/>
+          </svg>
+          <span>YUGAN / INDEX</span>
+        </div>
+        <button type="button" class="dir-close" id="dir-close">CLOSE ×</button>
+      </div>
+
+      <div class="dir-main">
+        <div class="dir-rail">
+          <ul class="dir-list" id="dir-list" aria-label="独立栏目列表"></ul>
+        </div>
+        <aside class="dir-preview" aria-live="polite">
+          <div class="reveal-wrap">
+            <span class="rv-ghost rv-ghost-1" aria-hidden="true"></span>
+            <span class="rv-ghost rv-ghost-2" aria-hidden="true"></span>
+            <span class="rv-corner rv-tl" aria-hidden="true"></span>
+            <span class="rv-corner rv-tr" aria-hidden="true"></span>
+            <span class="rv-corner rv-bl" aria-hidden="true"></span>
+            <span class="rv-corner rv-br" aria-hidden="true"></span>
+            <div class="reveal-frame" id="reveal-frame"></div>
+          </div>
+          <div class="dir-caption">
+            <p id="dir-summary"></p>
+            <small id="dir-meta">01 · 04 ITEMS</small>
+          </div>
+        </aside>
+      </div>
+
+      <div class="dir-foot">
+        <span>HOVER TO PREVIEW · CLICK OR ENTER TO OPEN</span>
+        <span>ESC TO CLOSE</span>
+      </div>
+    </div>
+
+    <div id="leave-veil" aria-hidden="true"></div>
+  </div>
+
+  <script src="档案-内容.js"></script>
+  <script src="作品场景-配置.js"></script>
+  <script src="曜镜-雕塑.js"></script>
+  <script src="曜镜-导览.js"></script>
+</body>
+</html>

@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yugan v4.0 — 粒子流光纯黑极简 1:1 视频交互还原</title>
+<style>
+  :root {
+    --bg-stage: #050508;
+    --oled: #000000;
+    --surface: #0b0b10;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --ink: #ffffff;
+    --ink-2: rgba(255, 255, 255, 0.62);
+    --ink-3: rgba(255, 255, 255, 0.34);
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: radial-gradient(circle at 50% -10%, #10111d 0%, #050508 42%, #030305 100%);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 顶部极简展台控制条 */
+  .stage-header {
+    max-width: 1700px;
+    margin: 0 auto;
+    padding: 18px 28px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .stage-brand { display: flex; align-items: center; gap: 11px; }
+  .stage-logo {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: linear-gradient(150deg, #1b1d35, #090a12);
+    border: 1px solid rgba(110, 125, 255, 0.44);
+    display: grid; place-items: center;
+    box-shadow: 0 0 18px rgba(84, 98, 255, 0.38);
+  }
+  .stage-title {
+    font-family: var(--font-display); font-size: 15px; font-weight: 700;
+    letter-spacing: -0.02em; color: #fff;
+  }
+  .stage-sub { font-size: 12px; color: var(--ink-2); margin-left: 8px; font-weight: 400; }
+  .stage-hints { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .hint-pill {
+    font-size: 11px; color: rgba(255,255,255,0.72);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    padding: 5px 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hint-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #6a7cff; box-shadow: 0 0 8px #6a7cff;
+  }
+  .ctrl-btn {
+    cursor: pointer; font-size: 11px; font-weight: 600; color: #fff;
+    background: rgba(94, 108, 255, 0.22);
+    border: 1px solid rgba(132, 146, 255, 0.48);
+    padding: 5px 12px; border-radius: 999px;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .ctrl-btn:hover { background: rgba(94, 108, 255, 0.36); }
+  .ctrl-btn:active { transform: scale(0.95); }
+  .ctrl-btn.is-playing {
+    background: rgba(223, 78, 255, 0.26);
+    border-color: rgba(240, 140, 255, 0.62);
+  }
+
+  /* 4 联展台 */
+  .gallery-grid {
+    max-width: 1700px; margin: 0 auto; padding: 8px 24px 36px;
+    display: grid; grid-template-columns: repeat(4, 393px);
+    justify-content: center; gap: 24px;
+  }
+  @media (max-width: 1680px) {
+    .gallery-grid { grid-template-columns: repeat(2, 393px); gap: 28px 34px; }
+  }
+  @media (max-width: 850px) {
+    .gallery-grid { grid-template-columns: 393px; }
+  }
+
+  .device-column { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .device-caption {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px; font-size: 11.5px; color: var(--ink-2);
+  }
+  .device-caption strong { color: rgba(255,255,255,0.92); font-weight: 600; letter-spacing: -0.01em; }
+  .device-tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+    color: rgba(255,255,255,0.68);
+  }
+
+  /* iPhone 16 Pro 393x852 纯黑 OLED 机身 */
+  .phone-frame {
+    width: 393px; height: 852px; border-radius: 54px;
+    background: var(--oled); position: relative; overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.14),
+      0 0 0 5px #141418,
+      0 0 0 6px rgba(255,255,255,0.08),
+      0 28px 70px rgba(0, 0, 0, 0.85);
+    user-select: none;
+  }
+
+  .ios-status {
+    position: absolute; top: 0; left: 0; right: 0; height: 54px;
+    padding: 15px 28px 0; display: flex; align-items: center; justify-content: space-between;
+    z-index: 40; pointer-events: none;
+  }
+  .ios-time { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .ios-island-pill {
+    position: absolute; left: 50%; top: 11px; transform: translateX(-50%);
+    width: 120px; height: 35px; border-radius: 22px; background: #050507;
+    box-shadow: inset 0 0 0 0.6px rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+  }
+  .ios-right-icons { display: flex; align-items: center; gap: 6px; }
+  .home-indicator {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; border-radius: 999px;
+    background: rgba(255,255,255,0.30); z-index: 45; pointer-events: none;
+  }
+
+  /* =========================================================
+     Screen 01: 主屏 1:1 交互原型（全物理同频还原视频）
+     ========================================================= */
+  .screen-body {
+    position: absolute; inset: 0; padding-top: 54px; padding-bottom: 22px;
+    background: #000000; overflow: hidden;
+  }
+
+  .minimal-topbar {
+    height: 40px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 30;
+  }
+  .back-crumb {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+    color: rgba(255,255,255,0.88); cursor: pointer;
+    background: none; border: none; padding: 6px 4px;
+    transition: opacity .15s ease;
+  }
+  .back-crumb:hover { opacity: 0.72; }
+  .back-crumb svg { opacity: 0.78; }
+
+  .top-right-actions { display: flex; align-items: center; gap: 8px; }
+  .micro-status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 27px; padding: 0 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 0.75px solid rgba(255,255,255,0.10);
+    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.86);
+    cursor: pointer; transition: background .2s ease;
+  }
+  .micro-status-pill:hover { background: rgba(255,255,255,0.11); }
+  .status-led { width: 6.5px; height: 6.5px; border-radius: 50%; transition: background .28s ease, box-shadow .28s ease; }
+
+  .micro-trial-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 26px; padding: 0 9.5px; border-radius: 999px;
+    background: rgba(30, 214, 146, 0.16);
+    border: 0.7px solid rgba(74, 222, 128, 0.38);
+    font-size: 11px; font-weight: 600; color: #c8ffea;
+    cursor: pointer; transition: background .2s ease, transform .15s ease;
+  }
+  .micro-trial-pill:hover { background: rgba(30, 214, 146, 0.26); }
+  .micro-trial-pill:active { transform: scale(0.95); }
+  .micro-trial-pill.claimed {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.16);
+    color: rgba(255,255,255,0.86);
+  }
+
+  /* Screen 01 内嵌纯黑 OLED 新人注册领 1 GB 抽屉（1:1 映射 AccountAuthSheet.swift） */
+  .auth-modal-backdrop {
+    position: absolute; inset: 0; z-index: 38;
+    background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px);
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity .26s ease;
+  }
+  .auth-modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .auth-sheet {
+    width: 100%; background: #050508;
+    border-top: 0.8px solid rgba(255,255,255,0.14);
+    border-radius: 32px 32px 0 0;
+    padding: 14px 18px 22px;
+    transform: translateY(100%);
+    transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .auth-modal-backdrop.open .auth-sheet { transform: translateY(0); }
+  .auth-banner {
+    position: relative; overflow: hidden; border-radius: 24px; padding: 16px 18px;
+    background: #040907; border: 0.85px solid rgba(74,222,128,0.36);
+    box-shadow: inset 0 -1px 0 rgba(200,255,234,0.58);
+  }
+  .auth-banner::before {
+    content: ""; position: absolute; left: -14%; right: -14%; bottom: -24px; height: 112px;
+    background: radial-gradient(ellipse 84% 72% at 50% 96%, rgba(30,214,146,0.56) 0%, rgba(7,82,56,0.28) 46%, transparent 78%);
+    filter: blur(14px); pointer-events: none;
+  }
+  .auth-banner > * { position: relative; z-index: 2; }
+  .auth-field {
+    width: 100%; height: 40px; padding: 0 12px; border-radius: 13px;
+    background: rgba(255,255,255,0.06); border: 0.7px solid rgba(255,255,255,0.12);
+    color: #fff; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .auth-field:focus { border-color: rgba(74,222,128,0.55); }
+  .auth-submit {
+    width: 100%; height: 44px; border-radius: 999px; border: none; cursor: pointer;
+    background: #fff; color: #050508; font-size: 13.5px; font-weight: 700;
+  }
+
+  /* 顶部星尘粒子环容器 */
+  .ring-stage {
+    position: relative; width: 393px; height: 266px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .38s cubic-bezier(0.22, 1, 0.36, 1), transform .44s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .screen-home.is-expanded .ring-stage {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.84);
+    pointer-events: none;
+  }
+  #stardust-ring-canvas {
+    width: 266px; height: 266px; cursor: grab; touch-action: none;
+  }
+  #stardust-ring-canvas:active { cursor: grabbing; }
+
+  .ring-center-trigger {
+    position: absolute; width: 126px; height: 126px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; border: none; background: transparent; color: #fff;
+    transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), opacity .35s ease;
+  }
+  .ring-center-trigger:active { transform: scale(0.93); }
+  .ring-center-value {
+    font-family: var(--font-display); font-size: 32px; font-weight: 700;
+    letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums;
+    display: flex; align-items: baseline; gap: 2px;
+  }
+  .ring-center-unit { font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.86); }
+  .ring-center-sub {
+    margin-top: 4px; font-size: 10.5px; font-weight: 500;
+    color: rgba(255,255,255,0.46); letter-spacing: 0.01em; white-space: nowrap;
+  }
+
+  /* 虚拟指尖提示点（仅在自动演示模式下显示，直观展示指尖压环排斥） */
+  .demo-finger-dot {
+    position: absolute; width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.08) 58%, transparent 72%);
+    border: 1px solid rgba(255,255,255,0.38);
+    pointer-events: none; z-index: 35;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0; transition: opacity .22s ease, transform .22s ease;
+  }
+  .demo-finger-dot.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* 卡片轮播区域（支持开场滑入与展开退场） */
+  .carousel-area {
+    position: relative; width: 393px; height: 266px; margin-top: 4px;
+    display: flex; flex-direction: column; align-items: center;
+    transition: opacity .36s cubic-bezier(0.22, 1, 0.36, 1), transform .48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .carousel-area.is-intro-hidden { opacity: 0; transform: translateY(38px); }
+  .screen-home.is-expanded .carousel-area {
+    opacity: 0; transform: translateY(-60px) scale(0.96); pointer-events: none;
+  }
+  .carousel-viewport {
+    position: relative; width: 393px; height: 242px;
+    overflow: hidden; cursor: grab; touch-action: pan-y;
+  }
+  .carousel-viewport:active { cursor: grabbing; }
+
+  /* 核心流光卡片：使用连续浮点 --glow-k (0...1) 逐帧驱动柔光燃起/退潮 */
+  .aurora-card {
+    --glow-k: 0;
+    --focus: 0;
+    position: absolute; top: 8px; left: 50%;
+    width: 216px; height: 228px; margin-left: -108px;
+    border-radius: 31px;
+    background: #040407;
+    border: 1px solid rgba(255,255,255, calc(0.085 + 0.14 * var(--glow-k)));
+    overflow: hidden;
+    cursor: pointer;
+    will-change: transform, opacity;
+    box-shadow:
+      inset 0 -1px 0 color-mix(in srgb, var(--glow-core) calc(var(--glow-k) * 76%), transparent),
+      inset 0 1px 0 rgba(255,255,255, calc(0.06 + 0.08 * var(--glow-k))),
+      0 22px 46px -18px color-mix(in srgb, var(--glow-mid) calc(var(--glow-k) * 52%), transparent);
+  }
+  .aurora-card::before {
+    /* 底层广域丝绒极光渗光 */
+    content: "";
+    position: absolute; left: -18%; right: -18%; bottom: -22px; height: 176px;
+    background: radial-gradient(ellipse 86% 78% at 50% 90%, var(--glow-mid) 0%, var(--glow-deep) 48%, transparent 80%);
+    opacity: calc(var(--glow-k) * 0.96);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+  .aurora-card::after {
+    /* 底沿奶白高饱和反射带（复刻视频最底部耀眼柔光边） */
+    content: "";
+    position: absolute; left: -8%; right: -8%; bottom: -10px; height: 110px;
+    background: radial-gradient(ellipse 88% 66% at 50% 100%, var(--glow-core) 0%, var(--glow-mid) 44%, transparent 78%);
+    opacity: calc(var(--glow-k) * 0.96);
+    filter: blur(9px);
+    pointer-events: none;
+  }
+
+  .card-inner {
+    position: relative; z-index: 2; height: 100%; padding: 20px 20px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card-top-row {
+    display: flex; align-items: center; gap: 8px;
+    opacity: calc(0.28 + 0.70 * var(--focus));
+  }
+  .card-symbol {
+    width: 18px; height: 18px; display: grid; place-items: center;
+    color: #fff; flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em;
+    color: #ffffff; white-space: nowrap;
+  }
+  .card-bottom-metric {
+    display: flex; flex-direction: column; gap: 3px;
+    opacity: calc(0.24 + 0.76 * var(--focus));
+  }
+  .card-big-num {
+    font-family: var(--font-display); font-size: 40px; font-weight: 700;
+    letter-spacing: -0.04em; line-height: 1.02; color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.30);
+  }
+  .card-big-num .unit { font-size: 20px; font-weight: 600; margin-left: 3px; opacity: 0.92; }
+  .card-sub-meta {
+    font-size: 12.5px; font-weight: 500;
+    color: rgba(255,255,255,0.84); font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* 液态连续分页点 */
+  .aurora-dots {
+    margin-top: 8px; display: flex; align-items: center; justify-content: center;
+    gap: 6px; height: 14px;
+  }
+  .aurora-dot {
+    height: 4.5px; width: 4.5px; border-radius: 999px;
+    background: rgba(255,255,255,0.22); cursor: pointer;
+    will-change: width, background-color;
+  }
+
+  /* 底部渐隐明细预览胶囊（支持切卡滑入淡出 + 上拉展开） */
+  .bottom-peek-stack {
+    position: absolute; left: 16px; right: 16px; bottom: 20px;
+    transition: opacity .34s cubic-bezier(0.22, 1, 0.36, 1), transform .44s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bottom-peek-stack.is-intro-hidden { opacity: 0; transform: translateY(30px); }
+  .screen-home.is-expanded .bottom-peek-stack {
+    opacity: 0; transform: translateY(42px); pointer-events: none;
+  }
+  .peek-capsule {
+    background: #0a0b0f;
+    border: 0.75px solid rgba(255,255,255,0.09);
+    border-radius: 26px;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.26) 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.26) 100%);
+    transition: transform .18s ease, background .2s ease, border-color .2s ease;
+  }
+  .peek-capsule:hover { background: #0f1016; border-color: rgba(255,255,255,0.16); }
+  .peek-capsule:active { transform: scale(0.985); }
+  .peek-rows-wrap {
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .peek-rows-wrap.is-swapping {
+    opacity: 0; transform: translateY(6px);
+  }
+  .peek-row-primary {
+    padding: 15px 19px 13px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .peek-row-divider { height: 0.5px; background: rgba(255,255,255,0.06); margin: 0 18px; }
+  .peek-row-secondary {
+    padding: 10px 19px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: rgba(255,255,255,0.34);
+  }
+  .peek-capsule-left { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.92); letter-spacing: -0.01em; }
+  .peek-capsule-right { text-align: right; }
+  .peek-capsule-val {
+    font-family: var(--font-display); font-size: 13.5px; font-weight: 600;
+    color: #fff; font-variant-numeric: tabular-nums;
+  }
+  .peek-capsule-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* =========================================================
+     真正 FLIP Shared-Element 变形展开详情层（含下拉跟手橡皮筋收起）
+     ========================================================= */
+  .morph-detail-layer {
+    position: absolute; inset: 94px 0 20px 0; padding: 4px 16px 0;
+    display: flex; flex-direction: column;
+    pointer-events: none; opacity: 0;
+    z-index: 25;
+  }
+  .screen-home.is-expanded .morph-detail-layer,
+  .morph-detail-layer.always-open {
+    opacity: 1; pointer-events: auto;
+  }
+
+  .expanded-aurora-header {
+    position: relative; width: 100%; height: 204px; border-radius: 30px;
+    background: #040407;
+    border: 1px solid var(--glow-border);
+    overflow: hidden; padding: 20px 22px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow:
+      inset 0 -1px 0 var(--glow-rim),
+      inset 0 1px 0 rgba(255,255,255,0.13),
+      0 20px 44px -18px var(--glow-shadow);
+    flex-shrink: 0;
+    transform-origin: center center;
+    cursor: grab;
+    touch-action: none;
+  }
+  .expanded-aurora-header:active { cursor: grabbing; }
+  .expanded-aurora-header::before {
+    content: ""; position: absolute; left: -16%; right: -16%; bottom: -26px; height: 170px;
+    background: radial-gradient(ellipse 88% 76% at 50% 92%, var(--glow-mid) 0%, var(--glow-deep) 48%, transparent 80%);
+    filter: blur(20px); opacity: 0.96; pointer-events: none;
+  }
+  .expanded-aurora-header::after {
+    content: ""; position: absolute; left: -6%; right: -6%; bottom: -10px; height: 104px;
+    background: radial-gradient(ellipse 88% 66% at 50% 100%, var(--glow-core) 0%, var(--glow-mid) 44%, transparent 78%);
+    filter: blur(9px); opacity: 0.95; pointer-events: none;
+  }
+  .expanded-header-top,
+  .expanded-header-bottom {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .expanded-header-bottom { align-items: flex-end; }
+  .expanded-action-pill {
+    cursor: pointer; height: 34px; padding: 0 14px; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .expanded-action-pill:hover { background: rgba(0, 0, 0, 0.54); }
+  .expanded-action-pill:active { transform: scale(0.95); }
+
+  .drag-handle-hint {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 32px; height: 3.5px; border-radius: 999px;
+    background: rgba(255,255,255,0.20); z-index: 4;
+  }
+
+  /* 展开态下方纯黑竖向细目列表 */
+  .detail-dark-list {
+    margin-top: 14px; flex: 1; overflow-y: auto; padding: 0 4px 12px;
+    scrollbar-width: none;
+    transition: opacity .34s ease, transform .42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .detail-dark-list::-webkit-scrollbar { display: none; }
+  .screen-home:not(.is-expanded) .detail-dark-list {
+    opacity: 0; transform: translateY(22px);
+  }
+
+  .detail-list-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 10px; border-radius: 16px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: background .18s ease;
+  }
+  .detail-list-row:last-child { border-bottom: none; }
+  .detail-list-row:hover { background: rgba(255,255,255,0.045); }
+  .detail-list-row.is-selected { background: rgba(255,255,255,0.075); }
+  .detail-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .detail-row-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.22); flex-shrink: 0;
+  }
+  .detail-list-row.is-selected .detail-row-dot {
+    background: var(--glow-core, #fff);
+    box-shadow: 0 0 10px var(--glow-mid, #7a88ff);
+  }
+  .detail-row-name {
+    font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.92);
+    letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .detail-row-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .detail-row-right { text-align: right; flex-shrink: 0; margin-left: 10px; }
+  .detail-row-primary {
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: rgba(255,255,255,0.95); font-variant-numeric: tabular-nums;
+  }
+  .detail-row-secondary { font-size: 11px; color: var(--ink-3); margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+  /* =========================================================
+     Screen 03: 纯黑 OLED 流量通证与三档按量商店
+     ========================================================= */
+  .pass-scroll {
+    position: absolute; inset: 94px 0 22px 0; overflow-y: auto;
+    padding: 4px 18px 20px; scrollbar-width: none;
+  }
+  .pass-scroll::-webkit-scrollbar { display: none; }
+  .obsidian-pass-wrap { perspective: 900px; }
+  .obsidian-pass-card {
+    position: relative; width: 100%; aspect-ratio: 1.586 / 1; border-radius: 26px;
+    background: #060908; padding: 18px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden; transform-style: preserve-3d; transition: transform .18s ease-out;
+    box-shadow: 0 22px 44px -18px rgba(16, 185, 129, 0.34);
+  }
+  .obsidian-pass-card::before {
+    content: ""; position: absolute; inset: -60%;
+    background: conic-gradient(from 0deg, transparent 0deg 265deg, rgba(16,185,129,0.22) 295deg, #6ee7b7 330deg, #ffffff 348deg, transparent 360deg);
+    animation: beamSpin 5.5s linear infinite; z-index: 0;
+  }
+  .obsidian-pass-card::after {
+    content: ""; position: absolute; inset: 1.2px; border-radius: 24.8px;
+    background:
+      radial-gradient(ellipse 88% 74% at 50% 106%, rgba(16, 185, 129, 0.56) 0%, rgba(6, 95, 70, 0.32) 40%, rgba(5, 9, 8, 0.96) 76%),
+      radial-gradient(circle at 18% 12%, rgba(110, 231, 183, 0.14) 0%, transparent 48%),
+      #050807;
+    z-index: 1;
+  }
+  @keyframes beamSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .pass-layer { position: relative; z-index: 2; }
+  .pass-top { display: flex; align-items: center; justify-content: space-between; }
+  .pass-brand {
+    display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; color: rgba(255,255,255,0.86);
+  }
+  .pass-serial {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+    letter-spacing: 0.08em; color: rgba(167, 243, 208, 0.68);
+  }
+  .pass-balance { margin-top: 8px; }
+  .pass-balance-label { font-size: 10.5px; color: rgba(255,255,255,0.52); letter-spacing: 0.02em; }
+  .pass-balance-num {
+    font-family: var(--font-display); font-size: 40px; font-weight: 700;
+    letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 2px;
+  }
+  .pass-balance-num span { font-size: 17px; font-weight: 600; color: rgba(255,255,255,0.78); margin-left: 4px; }
+  .pass-foot {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    font-size: 11px; color: rgba(255,255,255,0.68); font-variant-numeric: tabular-nums;
+  }
+  .pass-bar-track { width: 108px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .pass-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #d1fae5); transition: width .35s ease; }
+
+  .oled-card {
+    background: #0b0b10; border: 0.75px solid var(--hairline);
+    border-radius: 20px; padding: 13px 15px; margin-top: 14px;
+  }
+  .seven-day-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .seven-bars { display: flex; align-items: flex-end; gap: 5px; height: 24px; }
+  .seven-bar { width: 5px; border-radius: 3px; background: rgba(255,255,255,0.16); }
+  .seven-bar.today { background: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.45); }
+
+  .section-bar { margin: 18px 2px 9px; display: flex; align-items: baseline; justify-content: space-between; }
+  .section-bar h3 { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.92); }
+  .section-bar span { font-size: 11px; color: var(--ink-3); }
+
+  .tier-group { background: #0b0b10; border: 0.75px solid var(--hairline); border-radius: 20px; padding: 5px; }
+  .tier-item {
+    display: flex; align-items: center; gap: 11px; padding: 12px 12px;
+    border-radius: 15px; cursor: pointer; border: 0.75px solid transparent;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .tier-item + .tier-item { margin-top: 2px; }
+  .tier-item.selected { background: rgba(255,255,255,0.075); border-color: rgba(255,255,255,0.16); }
+  .tier-radio {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.4px solid rgba(255,255,255,0.28); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .tier-item.selected .tier-radio { background: #ffffff; border-color: #ffffff; color: #000000; }
+  .tier-info { flex: 1; min-width: 0; }
+  .tier-head { display: flex; align-items: center; gap: 6px; }
+  .tier-gb { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tier-badge {
+    font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.78);
+  }
+  .tier-item.selected .tier-badge.highlight { background: #ffffff; color: #000000; }
+  .tier-desc { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+  .tier-price-col { text-align: right; }
+  .tier-price { font-family: var(--font-display); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tier-unit { font-size: 10px; color: var(--ink-3); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .cta-white-pill {
+    width: 100%; height: 46px; margin-top: 14px; border-radius: 999px; border: none;
+    background: #ffffff; color: #000000; font-size: 13.5px; font-weight: 700;
+    letter-spacing: -0.01em; cursor: pointer;
+    box-shadow: 0 12px 28px -10px rgba(255,255,255,0.28);
+    transition: transform .15s ease;
+  }
+  .cta-white-pill:active { transform: scale(0.975); }
+  .pass-toast { margin-top: 10px; font-size: 11px; color: #6ee7b7; text-align: center; min-height: 16px; }
+
+  /* =========================================================
+     Screen 04: 锁屏实况、灵动岛与三枚精密星阵流光小组件
+     ========================================================= */
+  .kit-scroll {
+    position: absolute; inset: 56px 0 22px 0; padding: 4px 16px 18px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 13px; scrollbar-width: none;
+  }
+  .kit-scroll::-webkit-scrollbar { display: none; }
+  .kit-label {
+    font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.44);
+    letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 4px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .island-expanded {
+    background: #060609; border: 0.75px solid rgba(118, 134, 255, 0.28);
+    border-radius: 34px; padding: 14px 16px;
+    box-shadow: 0 16px 36px -14px rgba(74, 90, 255, 0.34);
+  }
+  .island-top { display: flex; align-items: center; justify-content: space-between; }
+  .island-brand { display: flex; align-items: center; gap: 8px; }
+  .island-dot { width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px #6275ff; }
+  .island-stats-grid {
+    margin-top: 12px; background: rgba(94, 108, 255, 0.11);
+    border: 0.6px solid rgba(132, 146, 255, 0.22); border-radius: 16px;
+    padding: 9px 10px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+  }
+  .island-stat-val { font-family: var(--font-display); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .island-stat-lbl { font-size: 9.5px; color: rgba(255,255,255,0.52); margin-top: 1px; }
+
+  .lock-live-card {
+    position: relative; border-radius: 26px; background: #040407;
+    border: 1px solid var(--la-border, rgba(120, 134, 255, 0.34));
+    padding: 15px 16px; display: flex; align-items: center; justify-content: space-between;
+    overflow: hidden; cursor: pointer;
+    box-shadow: inset 0 -1px 0 var(--la-rim, rgba(216,221,255,0.62));
+    transition: border-color .35s ease;
+  }
+  .lock-live-card::before {
+    content: ""; position: absolute; left: -12%; right: -12%; bottom: -26px; height: 92px;
+    background: radial-gradient(ellipse 86% 74% at 50% 94%, var(--la-mid, #5463ff) 0%, var(--la-deep, #1d228a) 48%, transparent 80%);
+    filter: blur(15px); opacity: 0.94; pointer-events: none;
+  }
+  .lock-live-left { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 5px; }
+  .lock-live-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
+  .lock-live-speed { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .lock-live-meta { font-size: 10.5px; color: rgba(255,255,255,0.74); font-variant-numeric: tabular-nums; }
+  .lock-live-ring-wrap { position: relative; z-index: 2; width: 62px; height: 62px; display: grid; place-items: center; flex-shrink: 0; }
+  .lock-ring-center { position: absolute; font-family: var(--font-display); font-size: 11px; font-weight: 700; color: #fff; }
+
+  .widgets-small-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .widget-small {
+    aspect-ratio: 1 / 1; border-radius: 26px; background: #030306;
+    border: 1px solid rgba(255,255,255,0.11); position: relative; overflow: hidden;
+    padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .widget-small-ring-stage { position: relative; flex: 1; display: grid; place-items: center; }
+  .widget-small-center { position: absolute; text-align: center; }
+  .widget-small-center .v { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .widget-small-center .s { font-size: 9px; color: rgba(255,255,255,0.48); margin-top: 3px; }
+
+  .widget-small-glow {
+    border-color: rgba(132, 146, 255, 0.38);
+    box-shadow: inset 0 -1px 0 rgba(216, 221, 255, 0.68);
+  }
+  .widget-small-glow::before {
+    content: ""; position: absolute; left: -18%; right: -18%; bottom: -24px; height: 118px;
+    background: radial-gradient(ellipse 84% 74% at 50% 94%, #5463ff 0%, #1d228a 48%, transparent 80%);
+    filter: blur(14px); opacity: 0.96;
+  }
+  .widget-small-glow::after {
+    content: ""; position: absolute; left: -8%; right: -8%; bottom: -10px; height: 68px;
+    background: radial-gradient(ellipse 86% 66% at 50% 100%, #d8ddff 0%, #6474ff 42%, transparent 78%);
+    filter: blur(7px); opacity: 0.92;
+  }
+  .widget-small-glow > * { position: relative; z-index: 2; }
+
+  .widget-medium {
+    border-radius: 28px; background: #030306; border: 1px solid rgba(255,255,255,0.11);
+    padding: 13px; display: grid; grid-template-columns: 126px 1fr; gap: 12px; align-items: stretch;
+  }
+  .widget-med-left { position: relative; display: grid; place-items: center; }
+  .widget-med-right {
+    position: relative; border-radius: 20px; background: #06060b;
+    border: 0.85px solid rgba(132, 146, 255, 0.36); padding: 12px 13px;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    box-shadow: inset 0 -1px 0 rgba(216,221,255,0.58);
+  }
+  .widget-med-right::before {
+    content: ""; position: absolute; left: -15%; right: -15%; bottom: -22px; height: 86px;
+    background: radial-gradient(ellipse 84% 74% at 50% 95%, #5463ff 0%, #1d228a 48%, transparent 80%);
+    filter: blur(12px); opacity: 0.94;
+  }
+  .widget-med-right > * { position: relative; z-index: 2; }
+</style>
+</head>
+<body>
+
+<header class="stage-header">
+  <div class="stage-brand">
+    <div class="stage-logo" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M5.5 5.5L12 13.2L18.5 5.5M12 13.2V19.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="stage-title">Yugan v4.0<span class="stage-sub">1:1 视频物理交互还原 · 精密同心星阵 × 连续混色流光</span></div>
+  </div>
+  <div class="stage-hints">
+    <span class="hint-pill"><span class="hint-dot"></span>按压粒子环看指尖排斥凹坑</span>
+    <span class="hint-pill">慢拖卡片看柔光与星环连续联动</span>
+    <span class="hint-pill">点/上拉卡 FLIP 展开 · 下拉顶卡收起</span>
+    <button class="ctrl-btn" id="replayIntroBtn" type="button">↻ 重播 00:01 开场</button>
+    <button class="ctrl-btn" id="autoShowcaseBtn" type="button">▶ 自动演示全视频交互</button>
+  </div>
+</header>
+
+<main class="gallery-grid">
+
+  <!-- =========================================================
+       SCREEN 01: 主屏 1:1 完整物理交互原型
+       ========================================================= -->
+  <section class="device-column">
+    <div class="device-caption">
+      <strong>01 · 主屏 1:1 粒子流光物理交互</strong>
+      <span class="device-tag">指尖排斥 · 连续混色 · FLIP 变形</span>
+    </div>
+
+    <div class="phone-frame">
+      <div class="ios-status">
+        <span class="ios-time">10:06</span>
+        <div class="ios-island-pill"></div>
+        <div class="ios-right-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="2.6" height="4" rx="1"/><rect x="4" y="5" width="2.6" height="6" rx="1"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="1"/><rect x="12" y="0" width="2.6" height="11" rx="1"/></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.7" y="1" width="20" height="10" rx="3" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/><rect x="2.4" y="2.6" width="16.5" height="6.8" rx="1.6" fill="#fff"/><rect x="22" y="4" width="1.6" height="4" rx="0.8" fill="rgba(255,255,255,0.45)"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body screen-home" id="homeScreen">
+        <div class="minimal-topbar">
+          <button class="back-crumb" id="homeTopLeftBtn" type="button">
+            <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="M6.8 1.4L1.6 6.5L6.8 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="homeTopLeftText">Yugan</span>
+          </button>
+
+          <div class="top-right-actions">
+            <button class="micro-trial-pill" id="homeTrialPill" type="button">
+              <span class="status-led" style="background:#4ade80;box-shadow:0 0 8px #4ade80;width:5.5px;height:5.5px;"></span>
+              <span id="homeTrialLabel">领 1G</span>
+            </button>
+            <button class="micro-status-pill" id="homeConnectPill" type="button">
+              <span class="status-led" id="homeStatusLed"></span>
+              <span id="homeStatusLabel">已加密</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 顶部 60fps 5 层精密同心弹簧星阵（支持指尖真实排斥凹坑 + 连续进度混色） -->
+        <div class="ring-stage" id="ringStage">
+          <canvas id="stardust-ring-canvas" width="532" height="532"></canvas>
+          <div class="demo-finger-dot" id="demoFingerDot"></div>
+          <button class="ring-center-trigger" id="ringCenterBtn" type="button" title="点击连接或断开隧道">
+            <div class="ring-center-value" id="ringCenterVal">68.1<span class="ring-center-unit">G</span></div>
+            <div class="ring-center-sub" id="ringCenterSub">香港专线 · 42 ms</div>
+          </button>
+        </div>
+
+        <!-- 中央无缝环形丝绒流光卡片轮播 + 液态分页点 -->
+        <div class="carousel-area" id="carouselArea">
+          <div class="carousel-viewport" id="carouselViewport"></div>
+          <div class="aurora-dots" id="auroraDots"></div>
+        </div>
+
+        <!-- 底部渐隐明细预览胶囊（支持上拉 / 点击展开） -->
+        <div class="bottom-peek-stack" id="bottomPeekStack">
+          <div class="peek-capsule" id="bottomPeekCapsule">
+            <div class="peek-rows-wrap" id="peekRowsWrap">
+              <div class="peek-row-primary">
+                <div class="peek-capsule-left" id="peekLeftTitle">香港 HK-01 · VLESS</div>
+                <div class="peek-capsule-right">
+                  <div class="peek-capsule-val" id="peekRightVal">42 ms</div>
+                  <div class="peek-capsule-sub" id="peekRightSub">↓ 4.82 MB/s</div>
+                </div>
+              </div>
+              <div class="peek-row-divider"></div>
+              <div class="peek-row-secondary">
+                <span id="peekGhostLeft">香港 HK-02 · Hysteria2</span>
+                <span id="peekGhostRight">48 ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 真实 FLIP Shared-Element 变形展开详情层（下拉顶卡可跟手橡皮筋折回） -->
+        <div class="morph-detail-layer" id="homeMorphDetail">
+          <div class="expanded-aurora-header" id="homeExpandedHeader" title="向下拖拽即可折回星尘环主屏">
+            <div class="drag-handle-hint"></div>
+            <div class="expanded-header-top">
+              <div class="card-top-row" style="opacity:0.96;">
+                <div class="card-symbol" id="expIcon"></div>
+                <span class="card-title" id="expTitle">香港专线</span>
+              </div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.62);font-variant-numeric:tabular-nums;" id="expShareBadge">占流 33%</span>
+            </div>
+            <div class="expanded-header-bottom">
+              <div>
+                <div class="card-big-num" id="expBigNum">42<span class="unit">ms</span></div>
+                <div class="card-sub-meta" id="expSubMeta">↓ 4.82 MB/s · 已加密连接</div>
+              </div>
+              <button class="expanded-action-pill" id="expToggleConnBtn" type="button">
+                <span class="status-led" id="expActionLed"></span>
+                <span id="expActionLabel">断开</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-dark-list" id="homeExpandedList"></div>
+        </div>
+
+        <!-- 新人注册免费领 1 GB 抽屉（1:1 对应 AccountAuthSheet.swift） -->
+        <div class="auth-modal-backdrop" id="authModalBackdrop">
+          <div class="auth-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span style="font-size:14px;font-weight:700;">新人注册 · 免费体验</span>
+              <button type="button" id="closeAuthBtn" style="background:none;border:none;color:rgba(255,255,255,0.58);font-size:12.5px;cursor:pointer;">关闭</button>
+            </div>
+            <div class="auth-banner">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,0.82);">
+                <span>新人专享礼遇</span>
+                <span style="background:rgba(0,0,0,0.36);padding:2px 8px;border-radius:999px;">限领 1 次</span>
+              </div>
+              <div style="margin-top:10px;font-family:var(--font-display);font-size:32px;font-weight:700;letter-spacing:-0.03em;">1.0 <span style="font-size:15px;font-weight:600;opacity:0.9;">GB 免费体验</span></div>
+              <div style="margin-top:4px;font-size:11px;color:rgba(255,255,255,0.76);">注册即刻到账 · 全专线畅连 · Keychain 单设备防重领</div>
+            </div>
+            <form id="previewAuthForm" style="margin-top:13px;display:flex;flex-direction:column;gap:9px;">
+              <input class="auth-field" id="previewAuthEmail" type="text" placeholder="输入邮箱或手机号（如 yugan@example.com）" required />
+              <input class="auth-field" id="previewAuthPass" type="password" placeholder="设置密码（至少 6 位）" minlength="6" required />
+              <div id="previewAuthMsg" style="font-size:11px;color:#4ade80;min-height:14px;"></div>
+              <button class="auth-submit" id="previewAuthSubmit" type="submit">立即注册 · 免费领 1 GB</button>
+            </form>
+            <div style="margin-top:10px;text-align:center;font-size:10.5px;color:rgba(255,255,255,0.36);">用完 1 GB 后按量补充：35G ¥9.9 / 70G ¥15 / 300G ¥50</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 02: 展开变形详情态（霓虹紫 Orchid · 复刻视频 00:10）
+       ========================================================= -->
+  <section class="device-column">
+    <div class="device-caption">
+      <strong>02 · 卡片变形展开详情态</strong>
+      <span class="device-tag">1:1 复刻视频 00:10 · 可点选切节点</span>
+    </div>
+
+    <div class="phone-frame">
+      <div class="ios-status">
+        <span class="ios-time">10:07</span>
+        <div class="ios-island-pill"></div>
+        <div class="ios-right-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="2.6" height="4" rx="1"/><rect x="4" y="5" width="2.6" height="6" rx="1"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="1"/><rect x="12" y="0" width="2.6" height="11" rx="1"/></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.7" y="1" width="20" height="10" rx="3" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/><rect x="2.4" y="2.6" width="16.5" height="6.8" rx="1.6" fill="#fff"/><rect x="22" y="4" width="1.6" height="4" rx="0.8" fill="rgba(255,255,255,0.45)"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="minimal-topbar">
+          <span class="back-crumb" style="cursor:default;">
+            <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="M6.8 1.4L1.6 6.5L6.8 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>返回星环</span>
+          </span>
+          <span style="font-size:11.5px;color:rgba(255,255,255,0.42);">JP · 5 节点</span>
+        </div>
+
+        <div class="morph-detail-layer always-open" style="--glow-core:#ffe2ff;--glow-mid:#df4eff;--glow-deep:#621394;--glow-border:rgba(240,140,255,0.46);--glow-rim:rgba(255,226,255,0.78);--glow-shadow:rgba(223,78,255,0.48);">
+          <div class="expanded-aurora-header" style="cursor:default;">
+            <div class="expanded-header-top">
+              <div class="card-top-row" style="opacity:0.96;">
+                <div class="card-symbol">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round"/></svg>
+                </div>
+                <span class="card-title">日本高速</span>
+              </div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.62);font-variant-numeric:tabular-nums;">占流 18%</span>
+            </div>
+            <div class="expanded-header-bottom">
+              <div>
+                <div class="card-big-num" id="s2Latency">58<span class="unit">ms</span></div>
+                <div class="card-sub-meta" id="s2Meta">东京 JP-01 · ↓ 6.42 MB/s</div>
+              </div>
+              <button class="expanded-action-pill" id="s2ConnBtn" type="button">
+                <span class="status-led" style="background:#f5c2ff;box-shadow:0 0 8px #df4eff;"></span>
+                <span id="s2ConnText">已连接</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-dark-list" id="s2NodeList"></div>
+        </div>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 03: 流量通证与三档按量商店（纯黑 OLED 极简版）
+       ========================================================= -->
+  <section class="device-column">
+    <div class="device-caption">
+      <strong>03 · 流量通证与三档按量套餐</strong>
+      <span class="device-tag">3D 视差黑卡 · ¥9.9 / ¥15 / ¥50</span>
+    </div>
+
+    <div class="phone-frame">
+      <div class="ios-status">
+        <span class="ios-time">10:08</span>
+        <div class="ios-island-pill"></div>
+        <div class="ios-right-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="2.6" height="4" rx="1"/><rect x="4" y="5" width="2.6" height="6" rx="1"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="1"/><rect x="12" y="0" width="2.6" height="11" rx="1"/></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.7" y="1" width="20" height="10" rx="3" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/><rect x="2.4" y="2.6" width="16.5" height="6.8" rx="1.6" fill="#fff"/><rect x="22" y="4" width="1.6" height="4" rx="0.8" fill="rgba(255,255,255,0.45)"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="minimal-topbar">
+          <span class="back-crumb" style="cursor:default;">
+            <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="M6.8 1.4L1.6 6.5L6.8 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>流量通证</span>
+          </span>
+          <span style="font-size:11px;color:rgba(110,231,183,0.82);font-weight:600;">按量扣减</span>
+        </div>
+
+        <div class="pass-scroll">
+          <div class="obsidian-pass-wrap">
+            <div class="obsidian-pass-card" id="obsidianCard">
+              <div class="pass-layer pass-top">
+                <div class="pass-brand">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5.5 5.5L12 13.2L18.5 5.5M12 13.2V19.5" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  YUGAN PASS
+                </div>
+                <span class="pass-serial" id="passSerial">NO.006810</span>
+              </div>
+
+              <div class="pass-layer pass-balance">
+                <div class="pass-balance-label">可用按量配额</div>
+                <div class="pass-balance-num" id="passRemainNum">68.1<span>GB</span></div>
+              </div>
+
+              <div class="pass-layer pass-foot">
+                <div>今日 1.24 GB · 共 <span id="passTotalGranted">70</span> GB</div>
+                <div class="pass-bar-track">
+                  <div class="pass-bar-fill" id="passBarFill" style="width:97%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="oled-card">
+            <div class="seven-day-row">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#fff;">近 7 日用量</div>
+                <div style="font-size:10.5px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums;">本周 6.84 GB · 峰值 1.92 GB</div>
+              </div>
+              <div class="seven-bars" aria-hidden="true">
+                <div class="seven-bar" style="height:10px;"></div>
+                <div class="seven-bar" style="height:14px;"></div>
+                <div class="seven-bar" style="height:9px;"></div>
+                <div class="seven-bar" style="height:22px;"></div>
+                <div class="seven-bar" style="height:15px;"></div>
+                <div class="seven-bar" style="height:12px;"></div>
+                <div class="seven-bar today" style="height:18px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-bar">
+            <h3>补充按量流量包</h3>
+            <span>全专线通用 · 用完即止</span>
+          </div>
+
+          <div class="tier-group" id="tierGroup">
+            <div class="tier-item" data-gb="35" data-price="¥9.9" data-title="轻量包">
+              <div class="tier-radio"></div>
+              <div class="tier-info">
+                <div class="tier-head"><span class="tier-gb">35 GB</span></div>
+                <div class="tier-desc">轻量包 · 日常通勤与轻量办公</div>
+              </div>
+              <div class="tier-price-col">
+                <div class="tier-price">¥9.9</div>
+                <div class="tier-unit">约 ¥0.28/GB</div>
+              </div>
+            </div>
+
+            <div class="tier-item selected" data-gb="70" data-price="¥15" data-title="标准包">
+              <div class="tier-radio">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.2L4.9 8.8L9.8 3.3" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="tier-info">
+                <div class="tier-head">
+                  <span class="tier-gb">70 GB</span>
+                  <span class="tier-badge highlight">推荐</span>
+                </div>
+                <div class="tier-desc">标准包 · 兼顾流媒体与高频切换</div>
+              </div>
+              <div class="tier-price-col">
+                <div class="tier-price">¥15</div>
+                <div class="tier-unit">约 ¥0.21/GB</div>
+              </div>
+            </div>
+
+            <div class="tier-item" data-gb="300" data-price="¥50" data-title="畅享包">
+              <div class="tier-radio"></div>
+              <div class="tier-info">
+                <div class="tier-head">
+                  <span class="tier-gb">300 GB</span>
+                  <span class="tier-badge">超值</span>
+                </div>
+                <div class="tier-desc">畅享包 · 4K 影音与大流量下载</div>
+              </div>
+              <div class="tier-price-col">
+                <div class="tier-price">¥50</div>
+                <div class="tier-unit">约 ¥0.17/GB</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="cta-white-pill" id="buyTierBtn" type="button">立即补充 · 70 GB（¥15）</button>
+          <div class="pass-toast" id="passToast"></div>
+        </div>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 04: 锁屏实况、灵动岛与小组件全家桶
+       ========================================================= -->
+  <section class="device-column">
+    <div class="device-caption">
+      <strong>04 · 锁屏实况、灵动岛与小组件</strong>
+      <span class="device-tag">点击实况星阵可切钴蓝 / 霓虹紫</span>
+    </div>
+
+    <div class="phone-frame">
+      <div class="ios-status">
+        <span class="ios-time">10:09</span>
+        <div class="ios-island-pill" style="width:146px;padding:0 11px;border:0.6px solid rgba(114,128,255,0.32);">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px 1.5px #6475ff;"></span>
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:0.02em;">HK</span>
+          </div>
+          <span style="font-size:10.5px;font-weight:600;color:#b8c4ff;font-variant-numeric:tabular-nums;">↓4.8M</span>
+        </div>
+        <div class="ios-right-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="2.6" height="4" rx="1"/><rect x="4" y="5" width="2.6" height="6" rx="1"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="1"/><rect x="12" y="0" width="2.6" height="11" rx="1"/></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.7" y="1" width="20" height="10" rx="3" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/><rect x="2.4" y="2.6" width="16.5" height="6.8" rx="1.6" fill="#fff"/><rect x="22" y="4" width="1.6" height="4" rx="0.8" fill="rgba(255,255,255,0.45)"/></svg>
+        </div>
+      </div>
+
+      <div class="kit-scroll">
+        <div class="kit-label"><span>Dynamic Island · Expanded</span><span>极低功耗</span></div>
+        <div class="island-expanded">
+          <div class="island-top">
+            <div class="island-brand">
+              <span class="island-dot"></span>
+              <div>
+                <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em;">香港专线 HK-01</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.48);">VLESS · 智能规则已加密</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-family:var(--font-display);font-size:15px;font-weight:700;color:#c7d2fe;font-variant-numeric:tabular-nums;">42 ms</div>
+              <div style="font-size:9.5px;color:rgba(255,255,255,0.44);">已连 01:42</div>
+            </div>
+          </div>
+          <div class="island-stats-grid">
+            <div><div class="island-stat-val">4.82 M/s</div><div class="island-stat-lbl">下行速率</div></div>
+            <div><div class="island-stat-val">620 K/s</div><div class="island-stat-lbl">上行速率</div></div>
+            <div><div class="island-stat-val">68.1 G</div><div class="island-stat-lbl">剩余配额</div></div>
+          </div>
+        </div>
+
+        <div class="kit-label"><span>Lock Screen · Live Activity</span><span id="laTintLabel">钴蓝流光 · 点环切换</span></div>
+        <div class="lock-live-card" id="lockLiveCard" title="点击切换钴蓝 / 霓虹紫流光">
+          <div class="lock-live-left">
+            <div class="lock-live-title">
+              <span class="island-dot" id="laDot" style="width:8px;height:8px;"></span>
+              <span>Yugan · 香港专线</span>
+            </div>
+            <div class="lock-live-speed">4.82 MB/s</div>
+            <div class="lock-live-meta">42 ms · 剩余 68.1 GB · 今日 1.24 GB</div>
+          </div>
+          <div class="lock-live-ring-wrap">
+            <canvas id="la-ring-canvas" width="124" height="124" style="width:62px;height:62px;"></canvas>
+            <span class="lock-ring-center">97%</span>
+          </div>
+        </div>
+
+        <div class="kit-label"><span>Home Widgets · Small</span><span>待机星阵 / 已连流光卡</span></div>
+        <div class="widgets-small-row">
+          <div class="widget-small">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,0.62);">
+              <span style="font-weight:600;color:#fff;">Yugan</span>
+              <span>待机</span>
+            </div>
+            <div class="widget-small-ring-stage">
+              <canvas id="w-small-ring" width="236" height="236" style="width:118px;height:118px;"></canvas>
+              <div class="widget-small-center">
+                <div class="v">68.1G</div>
+                <div class="s">可用配额</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="widget-small widget-small-glow">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #818cf8;"></span>
+              <span style="font-size:12px;font-weight:600;">香港专线</span>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-0.04em;line-height:1.05;font-variant-numeric:tabular-nums;">4.82</div>
+              <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.88);margin-top:2px;">MB/s · 42 ms</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.68);margin-top:2px;">剩余 68.1 GB</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kit-label"><span>Home Widget · Medium</span><span>双联星阵 + 发光节点卡</span></div>
+        <div class="widget-medium">
+          <div class="widget-med-left">
+            <canvas id="w-med-ring" width="228" height="228" style="width:114px;height:114px;"></canvas>
+            <div class="widget-small-center">
+              <div class="v" style="font-size:18px;">68.1G</div>
+              <div class="s">97% 余量</div>
+            </div>
+          </div>
+          <div class="widget-med-right">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;font-weight:600;">香港 HK-01</span>
+              <span style="font-size:10.5px;font-weight:600;color:#d8ddff;font-variant-numeric:tabular-nums;">42 ms</span>
+            </div>
+            <div style="margin-top:14px;">
+              <div style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;font-variant-numeric:tabular-nums;">4.82 <span style="font-size:12px;font-weight:600;opacity:0.86;">MB/s</span></div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.72);margin-top:3px;">规则分流 · 今日 1.24 GB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  /* =========================================================
+     1. 6 组精准校准视频色板与节点数据（对齐 StationTheme.swift）
+     ========================================================= */
+  const CARDS = [
+    {
+      id: 'hk', title: '香港专线', region: 'HK', weight: 0.33,
+      metric: '42', unit: 'ms', sub: '↓ 4.82 MB/s · HK-01',
+      peekLeft: '香港 HK-01 · VLESS', peekRight: '42 ms', peekSub: '↓ 4.82 MB/s',
+      ghostLeft: '香港 HK-02 · Hysteria2', ghostRight: '48 ms',
+      rgb: [84, 99, 255],
+      glow: { core: '#d8ddff', mid: '#5463ff', deep: '#1d228a', border: 'rgba(134,148,255,0.44)', rim: 'rgba(216,221,255,0.78)', shadow: 'rgba(84,99,255,0.50)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+      items: [
+        { name: '香港 HK-01 · IPLC 专线', sub: 'VLESS Reality · 优选直连', primary: '42 ms', secondary: '↓ 4.82 MB/s' },
+        { name: '香港 HK-02 · 极速影音', sub: 'Hysteria2 · 低抖动', primary: '48 ms', secondary: '↓ 5.10 MB/s' },
+        { name: '香港 HK-03 · 原生住宅', sub: 'VLESS Vision · 流媒体解锁', primary: '51 ms', secondary: '↓ 3.94 MB/s' },
+        { name: '香港 HK-04 · 备用线路', sub: 'AnyTLS · 晚高峰稳态', primary: '57 ms', secondary: '↓ 3.12 MB/s' },
+        { name: '今日香港累计消耗', sub: '按量自动核减', primary: '842 MB', secondary: '占今日 68%' }
+      ]
+    },
+    {
+      id: 'jp', title: '日本高速', region: 'JP', weight: 0.18,
+      metric: '58', unit: 'ms', sub: '↓ 6.42 MB/s · 东京',
+      peekLeft: '东京 JP-01 · Hysteria2', peekRight: '58 ms', peekSub: '↓ 6.42 MB/s',
+      ghostLeft: '大阪 JP-02 · VLESS', ghostRight: '64 ms',
+      rgb: [223, 78, 255],
+      glow: { core: '#ffe2ff', mid: '#df4eff', deep: '#621394', border: 'rgba(240,140,255,0.46)', rim: 'rgba(255,226,255,0.78)', shadow: 'rgba(223,78,255,0.48)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round"/></svg>',
+      items: [
+        { name: '东京 JP-01 · SoftBank 专线', sub: 'Hysteria2 · 4K 秒开', primary: '58 ms', secondary: '↓ 6.42 MB/s' },
+        { name: '大阪 JP-02 · CN2 GIA', sub: 'VLESS Reality · 游戏稳 ping', primary: '64 ms', secondary: '↓ 5.38 MB/s' },
+        { name: '东京 JP-03 · 原生解锁', sub: 'VLESS Vision · 全流媒体', primary: '67 ms', secondary: '↓ 4.76 MB/s' },
+        { name: '东京 JP-04 · 轻量中继', sub: 'Trojan · 极低功耗', primary: '72 ms', secondary: '↓ 3.55 MB/s' }
+      ]
+    },
+    {
+      id: 'sg', title: '狮城低延', region: 'SG', weight: 0.15,
+      metric: '46', unit: 'ms', sub: '↓ 4.15 MB/s · 新加坡',
+      peekLeft: '狮城 SG-01 · VLESS', peekRight: '46 ms', peekSub: '↓ 4.15 MB/s',
+      ghostLeft: '狮城 SG-02 · AI 专线', ghostRight: '53 ms',
+      rgb: [206, 240, 66],
+      glow: { core: '#faffd4', mid: '#cef042', deep: '#4a5e10', border: 'rgba(216,248,92,0.46)', rim: 'rgba(250,255,212,0.78)', shadow: 'rgba(190,232,54,0.44)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><path d="M12 2L4 6v6c0 5.5 3.4 9.6 8 11 4.6-1.4 8-5.5 8-11V6l-8-4z" stroke-linejoin="round"/></svg>',
+      items: [
+        { name: '新加坡 SG-01 · AI 极速专线', sub: 'VLESS Reality · 零风控', primary: '46 ms', secondary: '↓ 4.15 MB/s' },
+        { name: '新加坡 SG-02 · 亚太节点', sub: 'Hysteria2 · 低延迟', primary: '53 ms', secondary: '↓ 4.60 MB/s' },
+        { name: '新加坡 SG-03 · 备用节点', sub: 'VLESS Vision', primary: '61 ms', secondary: '↓ 3.24 MB/s' }
+      ]
+    },
+    {
+      id: 'us', title: '美西影音', region: 'US', weight: 0.12,
+      metric: '128', unit: 'ms', sub: '↓ 5.86 MB/s · 洛杉矶',
+      peekLeft: '洛杉矶 US-01 · Hysteria2', peekRight: '128 ms', peekSub: '↓ 5.86 MB/s',
+      ghostLeft: '硅谷 US-02 · AI 直出', ghostRight: '134 ms',
+      rgb: [255, 77, 121],
+      glow: { core: '#ffd6e0', mid: '#ff4d79', deep: '#6e142d', border: 'rgba(255,112,148,0.46)', rim: 'rgba(255,214,224,0.78)', shadow: 'rgba(255,77,121,0.48)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round"/></svg>',
+      items: [
+        { name: '洛杉矶 US-01 · 9929 精品', sub: 'Hysteria2 · 美区原生 IP', primary: '128 ms', secondary: '↓ 5.86 MB/s' },
+        { name: '硅谷 US-02 · AI 算力优化', sub: 'VLESS Reality · 零拦截', primary: '134 ms', secondary: '↓ 4.92 MB/s' },
+        { name: '圣何塞 US-03 · 晚高峰稳线', sub: 'VLESS Vision', primary: '141 ms', secondary: '↓ 4.18 MB/s' }
+      ]
+    },
+    {
+      id: 'quota', title: '流量通证', region: 'PASS', weight: 0.13,
+      metric: '68.1', unit: 'G', sub: '按量计费 · ¥9.9 起',
+      peekLeft: '按量流量包 · 推荐 70 GB', peekRight: '¥15', peekSub: '剩余 68.1 / 70 GB',
+      ghostLeft: '畅享按量包 · 300 GB', ghostRight: '¥50',
+      rgb: [30, 214, 146],
+      glow: { core: '#c8ffea', mid: '#1ed692', deep: '#075238', border: 'rgba(58,224,162,0.44)', rim: 'rgba(200,255,234,0.76)', shadow: 'rgba(22,198,136,0.45)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>',
+      items: [
+        { name: '轻量按量包 · 35 GB', sub: '全专线通用 · 用完即止', primary: '¥9.9', secondary: '约 ¥0.28/GB' },
+        { name: '标准按量包 · 70 GB（推荐）', sub: '均衡性价比 · 即买即到账', primary: '¥15', secondary: '约 ¥0.21/GB' },
+        { name: '畅享按量包 · 300 GB（超值）', sub: '4K 影音大流量无焦虑', primary: '¥50', secondary: '约 ¥0.17/GB' },
+        { name: '卡密兑换 · YUGAN-*', sub: '支持 yugan://quota 回调', primary: '已就绪', secondary: '自动记账' }
+      ]
+    },
+    {
+      id: 'route', title: '智能分流', region: 'RULE', weight: 0.09,
+      metric: '规则', unit: '', sub: 'sing-box · 1.24 GB 今日',
+      peekLeft: '分流引擎 · sing-box 规则', peekRight: '规则模式', peekSub: '直连国内 · 代理海外',
+      ghostLeft: '订阅源 · 已同步 18 节点', ghostRight: '自动更新',
+      rgb: [46, 197, 248],
+      glow: { core: '#d2f5ff', mid: '#2ec5f8', deep: '#0b4b74', border: 'rgba(80,210,252,0.44)', rim: 'rgba(210,245,255,0.76)', shadow: 'rgba(40,185,244,0.46)' },
+      icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      items: [
+        { name: '规则分流（当前启用）', sub: '国内直连 · 海外走专线', primary: '推荐', secondary: '命中 99.4%' },
+        { name: '全局代理模式', sub: '所有流量经由当前节点', primary: '可切换', secondary: '零泄漏' },
+        { name: '纯直连放行', sub: '保留测速与订阅同步', primary: '备用', secondary: '0 代理消耗' },
+        { name: '订阅源 · 主力机场', sub: 'VLESS + Hysteria2 混合', primary: '18 节点', secondary: '刚刚同步' }
+      ]
+    }
+  ];
+
+  // 计算每张卡在 12 点顺时针 [0, 2π) 的起止弧度
+  const TWO_PI = Math.PI * 2;
+  let cwCursor = 0;
+  CARDS.forEach(c => {
+    const span = c.weight * TWO_PI;
+    c.cwStart = cwCursor;
+    c.cwSpan = span;
+    c.cwEnd = cwCursor + span;
+    cwCursor += span;
+  });
+
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* =========================================================
+     2. 连续物理状态机：卡位、连续浮点进度、弹簧粒子、开场剧场
+     ========================================================= */
+  const CARD_STEP = 230;
+  let activeIndex = 0;
+  // continuousPos 是连续浮点索引（可正负任意累积，与拖拽及弹簧目标无缝衔接）
+  let continuousPos = 0;
+  let targetPos = 0;
+  let isDraggingCarousel = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartPos = 0;
+  let dragMoved = false;
+
+  let isConnected = true;
+  let isExpanded = false;
+  let selectedDetailRow = 0;
+  let currentPassRemain = 68.1;
+  let currentPassTotal = 70;
+
+  let introStartTime = -10000; // 首屏默认饱满稳态；点“重播 00:01 开场”或自动演示播放完整四阶段序列
+  let pulseTime = -9999;
+
+  // 指尖物理排斥场状态（真实坐标 + 弹簧阻尼）
+  let pointerActive = false;
+  let pointerX = 266, pointerY = 266;
+
+  // 构建 5 层精密同心交错星阵（共 340 颗弹簧粒子，对齐 StardustMotionKit.swift）
+  const rng = mulberry32(20260405);
+  const RING_COUNTS = [52, 60, 68, 76, 84];
+  const PARTICLES = [];
+  RING_COUNTS.forEach((count, ringIdx) => {
+    const radialT = ringIdx / (RING_COUNTS.length - 1);
+    const stagger = (ringIdx % 2 === 0) ? 0 : Math.PI / count;
+    for (let i = 0; i < count; i++) {
+      const rawA = (i / count) * TWO_PI + stagger + (rng() - 0.5) * 0.024;
+      const baseAngle = ((rawA % TWO_PI) + TWO_PI) % TWO_PI;
+      PARTICLES.push({
+        baseAngle, // 12 点顺时针 [0, 2π)
+        radialT: Math.min(1, Math.max(0, radialT + (rng() - 0.5) * 0.05)),
+        sizeFactor: 0.76 + rng() * 0.48,
+        sparkScale: 0.52 + 0.98 * Math.pow(rng(), 0.72), // 激活态大珠套小珠有机星团层次
+        organicA: (rng() - 0.5) * 0.075,
+        organicR: (rng() - 0.5) * 14,
+        phase: rng() * TWO_PI,
+        driftFreq: 0.85 + rng() * 1.25,
+        // 每颗粒子自带二阶弹簧偏移，供指尖真实排斥 + 弹性回位
+        dx: 0, dy: 0, vx: 0, vy: 0,
+        fingerHeat: 0
+      });
+    }
+  });
+
+  // 按连续进度计算实时的活跃弧段 [start, span]、表盘惯性旋转角与连续混色 RGB
+  // 复刻原视频：大弧段从 12 点钟顺时针铺开，小弧段自动旋转对齐至 12 点钟正上方视觉焦点区！
+  function getInterpolatedArc(pos) {
+    const n = CARDS.length;
+    const wrapped = ((pos % n) + n) % n;
+    const idxA = Math.floor(wrapped) % n;
+    const idxB = (idxA + 1) % n;
+    const frac = wrapped - Math.floor(wrapped);
+    const s = frac * frac * (3 - 2 * frac);
+
+    const a = CARDS[idxA];
+    const b = CARDS[idxB];
+    const startA = a.cwStart;
+    const startB = (idxA === n - 1 && idxB === 0) ? (b.cwStart + TWO_PI) : b.cwStart;
+
+    const startUnwrapped = startA + (startB - startA) * s;
+    const start = ((startUnwrapped % TWO_PI) + TWO_PI) % TWO_PI;
+    const span = a.cwSpan + (b.cwSpan - a.cwSpan) * s;
+    const targetAnchorStart = span > 1.55 ? 0 : (-span * 0.5);
+    const ringRotation = targetAnchorStart - startUnwrapped;
+
+    const rgb = [
+      a.rgb[0] + (b.rgb[0] - a.rgb[0]) * s,
+      a.rgb[1] + (b.rgb[1] - a.rgb[1]) * s,
+      a.rgb[2] + (b.rgb[2] - a.rgb[2]) * s
+    ];
+    return { start, span, ringRotation, rgb, wrapped, idxA, idxB, s };
+  }
+
+  /* =========================================================
+     3. 初始化轮播 DOM 与液态分页点
+     ========================================================= */
+  const viewport = document.getElementById('carouselViewport');
+  const dotsEl = document.getElementById('auroraDots');
+  const homeScreen = document.getElementById('homeScreen');
+  const carouselArea = document.getElementById('carouselArea');
+  const bottomPeekStack = document.getElementById('bottomPeekStack');
+  const peekRowsWrap = document.getElementById('peekRowsWrap');
+
+  const cardEls = [];
+  const dotEls = [];
+
+  CARDS.forEach((card, idx) => {
+    const el = document.createElement('div');
+    el.className = 'aurora-card';
+    el.style.setProperty('--glow-core', card.glow.core);
+    el.style.setProperty('--glow-mid', card.glow.mid);
+    el.style.setProperty('--glow-deep', card.glow.deep);
+    el.innerHTML = `
+      <div class="card-inner">
+        <div class="card-top-row">
+          <div class="card-symbol">${card.icon}</div>
+          <span class="card-title">${card.title}</span>
+        </div>
+        <div class="card-bottom-metric">
+          <div class="card-big-num">${card.metric}<span class="unit">${card.unit}</span></div>
+          <div class="card-sub-meta">${card.sub}</div>
+        </div>
+      </div>
+    `;
+    el.addEventListener('click', () => {
+      if (dragMoved) return;
+      stopAutoShowcase();
+      const nearest = ((Math.round(continuousPos) % CARDS.length) + CARDS.length) % CARDS.length;
+      if (idx === nearest) {
+        expandWithFLIP(idx);
+      } else {
+        snapToCardIndex(idx);
+      }
+    });
+    viewport.appendChild(el);
+    cardEls.push(el);
+
+    const dot = document.createElement('div');
+    dot.className = 'aurora-dot';
+    dot.addEventListener('click', () => {
+      stopAutoShowcase();
+      snapToCardIndex(idx);
+    });
+    dotsEl.appendChild(dot);
+    dotEls.push(dot);
+  });
+
+  function snapToCardIndex(idx) {
+    const n = CARDS.length;
+    const curNorm = ((Math.round(targetPos) % n) + n) % n;
+    let delta = idx - curNorm;
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    targetPos = Math.round(targetPos) + delta;
+    updateActiveIndexFromPos(targetPos);
+  }
+
+  function updateActiveIndexFromPos(pos) {
+    const n = CARDS.length;
+    const nextIdx = ((Math.round(pos) % n) + n) % n;
+    if (nextIdx !== activeIndex) {
+      activeIndex = nextIdx;
+      selectedDetailRow = 0;
+      syncDiscreteTexts(true);
+    }
+  }
+
+  // 根据连续浮点 continuousPos 每一帧更新全部卡片坐标、柔光强度 --glow-k 与液态分页点
+  function renderCarouselFrame(pos) {
+    const n = CARDS.length;
+    const wrapped = ((pos % n) + n) % n;
+
+    cardEls.forEach((el, idx) => {
+      let rel = idx - wrapped;
+      if (rel > n / 2) rel -= n;
+      if (rel < -n / 2) rel += n;
+
+      const x = rel * CARD_STEP;
+      const absDist = Math.abs(rel);
+      const focus = Math.max(0, 1 - absDist);
+      const glowK = Math.pow(focus, 1.35);
+      const scale = 0.89 + 0.11 * focus;
+      const yDrop = Math.min(10, absDist * 7.5);
+      const opacity = absDist > 1.72 ? 0 : (0.32 + 0.68 * focus);
+
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${yDrop.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.zIndex = String(Math.round(20 - absDist * 6));
+      el.style.setProperty('--focus', focus.toFixed(3));
+      el.style.setProperty('--glow-k', glowK.toFixed(3));
+    });
+
+    // 液态连续分页点
+    dotEls.forEach((dot, idx) => {
+      const rawDist = Math.abs(idx - wrapped);
+      const cDist = Math.min(rawDist, n - rawDist);
+      const prox = Math.max(0, 1 - cDist);
+      dot.style.width = `${(4.5 + 10.5 * prox).toFixed(2)}px`;
+      dot.style.backgroundColor = `rgba(255,255,255,${(0.22 + 0.78 * prox).toFixed(3)})`;
+    });
+  }
+
+  /* =========================================================
+     4. 60fps 主循环：物理弹簧步进 + 5 层精密星阵 + 排斥凹坑
+     ========================================================= */
+  const ringCanvas = document.getElementById('stardust-ring-canvas');
+  const ringCtx = ringCanvas.getContext('2d');
+  let lastFrameTime = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameTime) * 0.001));
+    lastFrameTime = now;
+
+    // 轮播弹簧向 targetPos 平滑靠拢（非拖拽时）
+    if (!isDraggingCarousel && !autoDragOverride) {
+      const diff = targetPos - continuousPos;
+      if (Math.abs(diff) > 0.0004) {
+        continuousPos += diff * Math.min(1, dt * 11.5);
+      } else {
+        continuousPos = targetPos;
+      }
+    }
+
+    updateActiveIndexFromPos(continuousPos);
+    renderCarouselFrame(continuousPos);
+    renderStardustRing(now, dt);
+
+    requestAnimationFrame(tick);
+  }
+
+  function renderStardustRing(now, dt) {
+    const w = ringCanvas.width;
+    const h = ringCanvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const outerR = w * 0.405; // 留足外晕与排斥凹坑边距，绝不裁切
+    const innerR = w * 0.278;
+    const t = now * 0.001;
+
+    ringCtx.clearRect(0, 0, w, h);
+
+    // 1:1 复刻视频 00:01 四阶段开场时序
+    const introElapsed = Math.max(0, (now - introStartTime) * 0.001);
+    const ringReveal = Math.min(1, introElapsed / 0.42);
+    const bandRaw = Math.min(1, Math.max(0, (introElapsed - 0.16) / 0.88));
+    const bandEase = 1 - Math.pow(1 - bandRaw, 3.2);
+
+    // 开场数字滚动计入效果（0 -> 68.1G）
+    if (introElapsed < 1.15) {
+      const numProg = 1 - Math.pow(1 - Math.min(1, Math.max(0, (introElapsed - 0.25) / 0.78)), 3);
+      const disp = (currentPassRemain * numProg).toFixed(1);
+      document.getElementById('ringCenterVal').innerHTML = `${disp}<span class="ring-center-unit">G</span>`;
+      document.getElementById('ringCenterBtn').style.opacity = String(Math.min(1, introElapsed / 0.45));
+    }
+
+    // 环心点击脉冲波
+    const pulseProg = (now - pulseTime) / 760;
+    const hasPulse = pulseProg >= 0 && pulseProg <= 1;
+
+    // 连续插值活跃弧段与 RGB 颜色（拖拽中每一帧实时变化！）
+    const live = getInterpolatedArc(continuousPos);
+    const rC = Math.round(live.rgb[0]);
+    const gC = Math.round(live.rgb[1]);
+    const bC = Math.round(live.rgb[2]);
+
+    // 同步顶部连接状态灯颜色
+    const led = document.getElementById('homeStatusLed');
+    if (isConnected) {
+      led.style.background = `rgb(${rC},${gC},${bC})`;
+      led.style.boxShadow = `0 0 9px rgb(${rC},${gC},${bC})`;
+    }
+
+    // 活跃弧段环境星云底光（跟随表盘一起对齐 12 点焦点区）
+    if (isConnected && bandEase > 0.35) {
+      const midA = -Math.PI / 2 + live.start + live.ringRotation + live.span * 0.5;
+      const haloX = cx + Math.cos(midA) * ((innerR + outerR) * 0.5);
+      const haloY = cy + Math.sin(midA) * ((innerR + outerR) * 0.5);
+      const haloR = outerR * 0.54;
+      const grad = ringCtx.createRadialGradient(haloX, haloY, 8, haloX, haloY, haloR);
+      grad.addColorStop(0, `rgba(${rC}, ${gC}, ${bC}, ${0.28 * bandEase})`);
+      grad.addColorStop(0.58, `rgba(${rC}, ${gC}, ${bC}, ${0.09 * bandEase})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ringCtx.fillStyle = grad;
+      ringCtx.beginPath();
+      ringCtx.arc(haloX, haloY, haloR, 0, TWO_PI);
+      ringCtx.fill();
+    }
+
+    // 物理弹簧参数（指尖排斥 + 弹性回位）
+    const springK = 140;
+    const damping = Math.exp(-12.5 * dt);
+    const repulseRadius = 116;
+
+    for (let i = 0; i < PARTICLES.length; i++) {
+      const p = PARTICLES[i];
+
+      const waveDelay = (p.baseAngle / TWO_PI) * 0.34;
+      const localRaw = Math.min(1, Math.max(0, bandRaw * 1.34 - waveDelay));
+      const localExpand = 1 - Math.pow(1 - localRaw, 2.8);
+
+      const midR = innerR + (outerR - innerR) * 0.44;
+      const targetR = innerR + (outerR - innerR) * p.radialT;
+      let r = midR + (targetR - midR) * localExpand;
+
+      const drift = Math.sin(t * p.driftFreq + p.phase);
+
+      // 计算在连续活跃弧段内的羽化权重
+      let rel = (p.baseAngle - live.start) % TWO_PI;
+      if (rel < 0) rel += TWO_PI;
+      const feather = Math.min(0.24, live.span * 0.26);
+      let arcGlow = 0;
+      if (rel <= live.span) {
+        arcGlow = Math.min(1, rel / Math.max(0.05, feather), (live.span - rel) / Math.max(0.05, feather));
+      } else if (rel > TWO_PI - feather * 0.55) {
+        arcGlow = ((rel - (TWO_PI - feather * 0.55)) / (feather * 0.55)) * 0.32;
+      }
+
+      // 整圈星阵惯性旋停 + 激活区有机星云微散射，彻底打破规整方阵感
+      const worldAngle = -Math.PI / 2 + p.baseAngle + live.ringRotation + drift * 0.007 + p.organicA * arcGlow;
+      if (arcGlow > 0.02) {
+        r += (arcGlow * 8.5 * (0.32 + 0.68 * p.radialT) + p.organicR * arcGlow) * localExpand;
+      }
+
+      // 环心点击冲击波
+      let pulseBoost = 0;
+      if (hasPulse) {
+        const waveR = innerR * 0.65 + (outerR * 1.16 - innerR * 0.65) * pulseProg;
+        const dW = Math.abs(r - waveR);
+        if (dW < 42) {
+          pulseBoost = (1 - dW / 42) * (1 - pulseProg);
+          r += pulseBoost * 13;
+        }
+      }
+
+      const homeX = cx + Math.cos(worldAngle) * r;
+      const homeY = cy + Math.sin(worldAngle) * r;
+
+      // 1:1 复刻视频 00:17：指尖真实物理排斥凹坑（把指尖压住的粒子推散避让，松手弹性回弹）
+      let targetDx = 0, targetDy = 0, targetHeat = 0;
+      if (pointerActive) {
+        const vx = homeX - pointerX;
+        const vy = homeY - pointerY;
+        const dist = Math.hypot(vx, vy);
+        if (dist < repulseRadius) {
+          const falloff = Math.pow(1 - dist / repulseRadius, 1.45);
+          const push = falloff * 44; // 2x 画布下对应 22pt 真实凹坑推散
+          const inv = dist > 1 ? 1 / dist : 0;
+          targetDx = vx * inv * push;
+          targetDy = vy * inv * push;
+          targetHeat = Math.min(1, falloff * 1.45);
+        }
+      }
+
+      // 弹簧追逐目标偏移
+      p.vx = (p.vx + (targetDx - p.dx) * springK * dt) * damping;
+      p.vy = (p.vy + (targetDy - p.dy) * springK * dt) * damping;
+      p.dx += p.vx * dt;
+      p.dy += p.vy * dt;
+      p.fingerHeat += (targetHeat - p.fingerHeat) * Math.min(1, dt * 14);
+
+      const px = homeX + p.dx;
+      const py = homeY + p.dy;
+
+      const twinkle = 0.82 + 0.18 * Math.sin(t * p.driftFreq * 1.45 + p.phase);
+      const energy = Math.max(
+        arcGlow * (isConnected ? 1.0 : 0.48),
+        p.fingerHeat,
+        pulseBoost * 0.95
+      ) * localExpand;
+
+      if (energy > 0.06) {
+        // 激活星云光珠：大珠套小珠有机层次（外晕 -> 饱和体 -> 锐利高白核）
+        const coreR = (2.8 + 4.2 * energy * p.sparkScale) * p.sizeFactor * twinkle;
+        const bloomR = coreR * (2.9 + 0.65 * p.fingerHeat);
+
+        const glow = ringCtx.createRadialGradient(px, py, coreR * 0.12, px, py, bloomR);
+        glow.addColorStop(0, `rgba(255,255,255,${Math.min(1, 0.99 * energy)})`);
+        glow.addColorStop(0.30, `rgba(${Math.min(255, rC + 82)},${Math.min(255, gC + 82)},${Math.min(255, bC + 82)},${0.86 * energy})`);
+        glow.addColorStop(0.66, `rgba(${rC},${gC},${bC},${0.36 * energy})`);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+
+        ringCtx.fillStyle = glow;
+        ringCtx.beginPath();
+        ringCtx.arc(px, py, bloomR, 0, TWO_PI);
+        ringCtx.fill();
+
+        ringCtx.fillStyle = `rgba(255,255,255,${Math.min(1, 0.98 * energy * twinkle)})`;
+        ringCtx.beginPath();
+        ringCtx.arc(px, py, coreR * 0.56, 0, TWO_PI);
+        ringCtx.fill();
+      } else {
+        // 休眠区 5 层精密天文星阵点
+        const dotR = (1.65 + 0.42 * p.sizeFactor) * (0.78 + 0.22 * ringReveal);
+        const alpha = (0.38 + 0.28 * twinkle) * ringReveal * (1 - p.radialT * 0.14);
+        ringCtx.fillStyle = `rgba(244, 247, 255, ${alpha})`;
+        ringCtx.beginPath();
+        ringCtx.arc(px, py, dotR, 0, TWO_PI);
+        ringCtx.fill();
+      }
+    }
+  }
+
+  /* =========================================================
+     5. 粒子环手势（指尖按压排斥凹坑 + 绕环顺滑切卡）
+     ========================================================= */
+  function updateRingPointer(clientX, clientY) {
+    const rect = ringCanvas.getBoundingClientRect();
+    pointerX = ((clientX - rect.left) / rect.width) * ringCanvas.width;
+    pointerY = ((clientY - rect.top) / rect.height) * ringCanvas.height;
+
+    const dx = pointerX - ringCanvas.width / 2;
+    const dy = pointerY - ringCanvas.height / 2;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 105) {
+      let cwAngle = Math.atan2(dy, dx) + Math.PI / 2;
+      if (cwAngle < 0) cwAngle += TWO_PI;
+      for (let i = 0; i < CARDS.length; i++) {
+        if (cwAngle >= CARDS[i].cwStart && cwAngle < CARDS[i].cwEnd) {
+          snapToCardIndex(i);
+          break;
+        }
+      }
+    }
+  }
+
+  ringCanvas.addEventListener('pointerdown', e => {
+    stopAutoShowcase();
+    ringCanvas.setPointerCapture(e.pointerId);
+    pointerActive = true;
+    updateRingPointer(e.clientX, e.clientY);
+  });
+  ringCanvas.addEventListener('pointermove', e => {
+    if (!pointerActive) return;
+    updateRingPointer(e.clientX, e.clientY);
+  });
+  const endRingDrag = () => { pointerActive = false; };
+  ringCanvas.addEventListener('pointerup', endRingDrag);
+  ringCanvas.addEventListener('pointercancel', endRingDrag);
+
+  /* =========================================================
+     6. 轮播拖拽手势（连续驱动柔光、星环混色、分页点 + 上拉展开）
+     ========================================================= */
+  viewport.addEventListener('pointerdown', e => {
+    stopAutoShowcase();
+    isDraggingCarousel = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartPos = continuousPos;
+    viewport.setPointerCapture(e.pointerId);
+  });
+  viewport.addEventListener('pointermove', e => {
+    if (!isDraggingCarousel) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 6) dragMoved = true;
+
+    // 垂直上拉居中卡片 -> 直接触发 FLIP 变形展开
+    if (dy < -58 && Math.abs(dx) < 38) {
+      isDraggingCarousel = false;
+      targetPos = Math.round(continuousPos);
+      expandWithFLIP(activeIndex);
+      return;
+    }
+    continuousPos = dragStartPos - dx / CARD_STEP;
+    targetPos = continuousPos;
+  });
+  function endCarouselDrag(e) {
+    if (!isDraggingCarousel) return;
+    isDraggingCarousel = false;
+    const dx = e.clientX - dragStartX;
+    if (dx < -42) {
+      targetPos = Math.round(dragStartPos) + 1;
+    } else if (dx > 42) {
+      targetPos = Math.round(dragStartPos) - 1;
+    } else {
+      targetPos = Math.round(continuousPos);
+    }
+    updateActiveIndexFromPos(targetPos);
+  }
+  viewport.addEventListener('pointerup', endCarouselDrag);
+  viewport.addEventListener('pointercancel', endCarouselDrag);
+
+  // 鼠标滚轮横向切卡 + 键盘快捷键
+  viewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    stopAutoShowcase();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(d) > 12) {
+      targetPos = Math.round(targetPos) + (d > 0 ? 1 : -1);
+      updateActiveIndexFromPos(targetPos);
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { stopAutoShowcase(); targetPos = Math.round(targetPos) + 1; updateActiveIndexFromPos(targetPos); }
+    else if (e.key === 'ArrowLeft') { stopAutoShowcase(); targetPos = Math.round(targetPos) - 1; updateActiveIndexFromPos(targetPos); }
+    else if (e.key === 'Escape' && isExpanded) { stopAutoShowcase(); collapseWithFLIP(); }
+    else if (e.key === 'Enter') { stopAutoShowcase(); isExpanded ? collapseWithFLIP() : expandWithFLIP(activeIndex); }
+    else if (e.key === ' ') { e.preventDefault(); stopAutoShowcase(); toggleConnection(); }
+  });
+
+  /* =========================================================
+     7. 真实 FLIP Shared-Element 变形展开 & 顶卡下拉跟手橡皮筋收起
+     ========================================================= */
+  const expandedHeader = document.getElementById('homeExpandedHeader');
+  const expandedList = document.getElementById('homeExpandedList');
+  const morphLayer = document.getElementById('homeMorphDetail');
+
+  function expandWithFLIP(idx = activeIndex) {
+    if (isExpanded) return;
+    snapToCardIndex(idx);
+    syncDiscreteTexts(false);
+
+    // 测量变形前卡片矩形（First）
+    const sourceEl = cardEls[idx];
+    const firstRect = sourceEl.getBoundingClientRect();
+
+    isExpanded = true;
+    homeScreen.classList.add('is-expanded');
+    document.getElementById('homeTopLeftText').textContent = '返回星环';
+    expandedHeader.style.transition = 'none';
+    expandedHeader.style.transform = 'none';
+    expandedList.style.opacity = '1';
+
+    // 测量变形后顶卡矩形（Last）
+    const lastRect = expandedHeader.getBoundingClientRect();
+    const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+    const dy = (firstRect.top + firstRect.height / 2) - (lastRect.top + lastRect.height / 2);
+    const sx = firstRect.width / Math.max(1, lastRect.width);
+    const sy = firstRect.height / Math.max(1, lastRect.height);
+
+    // Invert -> Play
+    expandedHeader.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+    expandedHeader.getBoundingClientRect(); // force layout
+    expandedHeader.style.transition = 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1)';
+    expandedHeader.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+  }
+
+  function collapseWithFLIP() {
+    if (!isExpanded) return;
+    const targetCardEl = cardEls[activeIndex];
+    const targetRect = targetCardEl.getBoundingClientRect();
+    const curRect = expandedHeader.getBoundingClientRect();
+
+    const dx = (targetRect.left + targetRect.width / 2) - (curRect.left + curRect.width / 2);
+    const dy = (targetRect.top + targetRect.height / 2) - (curRect.top + curRect.height / 2);
+    const sx = targetRect.width / Math.max(1, curRect.width);
+    const sy = targetRect.height / Math.max(1, curRect.height);
+
+    expandedHeader.style.transition = 'transform 400ms cubic-bezier(0.22, 1, 0.36, 1)';
+    expandedHeader.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+    expandedList.style.opacity = '0';
+
+    isExpanded = false;
+    homeScreen.classList.remove('is-expanded');
+    document.getElementById('homeTopLeftText').textContent = 'Yugan';
+    setTimeout(() => {
+      if (!isExpanded) {
+        expandedHeader.style.transition = 'none';
+        expandedHeader.style.transform = 'none';
+      }
+    }, 420);
+  }
+
+  // 展开态顶卡下拉跟手橡皮筋折回主屏
+  let expDragActive = false;
+  let expDragStartY = 0;
+  let expDragCurY = 0;
+  expandedHeader.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    stopAutoShowcase();
+    expDragActive = true;
+    expDragStartY = e.clientY;
+    expDragCurY = 0;
+    expandedHeader.setPointerCapture(e.pointerId);
+    expandedHeader.style.transition = 'none';
+  });
+  expandedHeader.addEventListener('pointermove', e => {
+    if (!expDragActive) return;
+    const dy = Math.max(0, e.clientY - expDragStartY);
+    expDragCurY = dy;
+    const prog = Math.min(1, dy / 160);
+    const sc = 1 - prog * 0.08;
+    expandedHeader.style.transform = `translate3d(0, ${(dy * 0.72).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+    expandedList.style.opacity = String(Math.max(0.15, 1 - prog * 0.8));
+  });
+  function endExpDrag() {
+    if (!expDragActive) return;
+    expDragActive = false;
+    if (expDragCurY > 78) {
+      collapseWithFLIP();
+    } else {
+      expandedHeader.style.transition = 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+      expandedHeader.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+      expandedList.style.opacity = '1';
+    }
+  }
+  expandedHeader.addEventListener('pointerup', endExpDrag);
+  expandedHeader.addEventListener('pointercancel', endExpDrag);
+
+  // 底部预览胶囊点击或上拉均可展开
+  const bottomPeekCapsule = document.getElementById('bottomPeekCapsule');
+  let peekStartY = 0;
+  bottomPeekCapsule.addEventListener('pointerdown', e => { peekStartY = e.clientY; });
+  bottomPeekCapsule.addEventListener('pointerup', e => {
+    stopAutoShowcase();
+    if (peekStartY - e.clientY > 18 || Math.abs(peekStartY - e.clientY) < 12) {
+      expandWithFLIP(activeIndex);
+    }
+  });
+
+  /* =========================================================
+     8. 离散文本同步 + 开场剧场重播 + 自动演示视频全交互
+     ========================================================= */
+  function syncDiscreteTexts(animatePeek = false) {
+    const card = CARDS[activeIndex];
+
+    const applyPeek = () => {
+      document.getElementById('peekLeftTitle').textContent = card.peekLeft;
+      document.getElementById('peekRightVal').textContent = card.peekRight;
+      document.getElementById('peekRightSub').textContent = card.peekSub;
+      document.getElementById('peekGhostLeft').textContent = card.ghostLeft;
+      document.getElementById('peekGhostRight').textContent = card.ghostRight;
+    };
+    if (animatePeek) {
+      peekRowsWrap.classList.add('is-swapping');
+      setTimeout(() => {
+        applyPeek();
+        peekRowsWrap.classList.remove('is-swapping');
+      }, 110);
+    } else {
+      applyPeek();
+    }
+
+    const led = document.getElementById('homeStatusLed');
+    if (isConnected) {
+      const cRgb = CARDS[activeIndex].rgb;
+      led.style.background = `rgb(${cRgb[0]},${cRgb[1]},${cRgb[2]})`;
+      led.style.boxShadow = `0 0 9px rgb(${cRgb[0]},${cRgb[1]},${cRgb[2]})`;
+    } else {
+      led.style.background = 'rgba(255,255,255,0.28)';
+      led.style.boxShadow = 'none';
+    }
+    document.getElementById('homeStatusLabel').textContent = isConnected ? '已加密' : '待机';
+    document.getElementById('ringCenterVal').innerHTML = `${currentPassRemain.toFixed(1)}<span class="ring-center-unit">G</span>`;
+    document.getElementById('ringCenterSub').textContent = isConnected
+      ? `${card.title} · ${card.metric}${card.unit ? ' ' + card.unit : ''}`
+      : '轻点环心一键连接';
+
+    // 同步展开态顶卡色板与数据
+    expandedHeader.style.setProperty('--glow-core', card.glow.core);
+    expandedHeader.style.setProperty('--glow-mid', card.glow.mid);
+    expandedHeader.style.setProperty('--glow-deep', card.glow.deep);
+    expandedHeader.style.setProperty('--glow-border', card.glow.border);
+    expandedHeader.style.setProperty('--glow-rim', card.glow.rim);
+    expandedHeader.style.setProperty('--glow-shadow', card.glow.shadow);
+
+    document.getElementById('expIcon').innerHTML = card.icon;
+    document.getElementById('expTitle').textContent = card.title;
+    document.getElementById('expShareBadge').textContent = `占流 ${Math.round(card.weight * 100)}%`;
+    document.getElementById('expBigNum').innerHTML = `${card.metric}<span class="unit">${card.unit}</span>`;
+    document.getElementById('expSubMeta').textContent = isConnected ? `${card.sub} · 已加密` : `${card.sub} · 待机`;
+
+    const expLed = document.getElementById('expActionLed');
+    expLed.style.background = isConnected ? card.glow.core : 'rgba(255,255,255,0.35)';
+    expLed.style.boxShadow = isConnected ? `0 0 8px ${card.glow.mid}` : 'none';
+    document.getElementById('expActionLabel').textContent = isConnected ? '断开' : '连接';
+
+    expandedList.style.setProperty('--glow-core', card.glow.core);
+    expandedList.style.setProperty('--glow-mid', card.glow.mid);
+    expandedList.innerHTML = '';
+    card.items.forEach((item, rIdx) => {
+      const row = document.createElement('div');
+      row.className = 'detail-list-row' + (rIdx === selectedDetailRow ? ' is-selected' : '');
+      row.innerHTML = `
+        <div class="detail-row-left">
+          <span class="detail-row-dot"></span>
+          <div style="min-width:0;">
+            <div class="detail-row-name">${item.name}</div>
+            <div class="detail-row-sub">${item.sub}</div>
+          </div>
+        </div>
+        <div class="detail-row-right">
+          <div class="detail-row-primary">${item.primary}</div>
+          <div class="detail-row-secondary">${item.secondary}</div>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        selectedDetailRow = rIdx;
+        syncDiscreteTexts(false);
+      });
+      expandedList.appendChild(row);
+    });
+  }
+
+  function toggleConnection() {
+    isConnected = !isConnected;
+    pulseTime = performance.now();
+    syncDiscreteTexts(false);
+  }
+
+  function playIntroSequence() {
+    if (isExpanded) collapseWithFLIP();
+    carouselArea.classList.add('is-intro-hidden');
+    bottomPeekStack.classList.add('is-intro-hidden');
+    introStartTime = performance.now();
+    setTimeout(() => {
+      carouselArea.classList.remove('is-intro-hidden');
+      bottomPeekStack.classList.remove('is-intro-hidden');
+    }, 420);
+  }
+
+  document.getElementById('ringCenterBtn').addEventListener('click', () => { stopAutoShowcase(); toggleConnection(); });
+  document.getElementById('homeConnectPill').addEventListener('click', () => { stopAutoShowcase(); toggleConnection(); });
+  document.getElementById('expToggleConnBtn').addEventListener('click', () => { stopAutoShowcase(); toggleConnection(); });
+  document.getElementById('homeTopLeftBtn').addEventListener('click', () => {
+    stopAutoShowcase();
+    isExpanded ? collapseWithFLIP() : playIntroSequence();
+  });
+  document.getElementById('replayIntroBtn').addEventListener('click', () => {
+    stopAutoShowcase();
+    playIntroSequence();
+  });
+
+  // 自动演示原视频完整交互流（开场 -> 连续滑卡变色 -> 指尖按压排斥 -> FLIP 展开 -> 折回）
+  let autoTimers = [];
+  let autoRafId = null;
+  let autoDragOverride = false;
+  const autoBtn = document.getElementById('autoShowcaseBtn');
+  const fingerDot = document.getElementById('demoFingerDot');
+
+  function stopAutoShowcase() {
+    autoTimers.forEach(clearTimeout);
+    autoTimers = [];
+    if (autoRafId) { cancelAnimationFrame(autoRafId); autoRafId = null; }
+    autoDragOverride = false;
+    pointerActive = false;
+    fingerDot.classList.remove('visible');
+    autoBtn.classList.remove('is-playing');
+    autoBtn.textContent = '▶ 自动演示全视频交互';
+  }
+
+  function animateValue(from, to, duration, onUpdate, onDone) {
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      onUpdate(from + (to - from) * ease, p);
+      if (p < 1) { autoRafId = requestAnimationFrame(step); }
+      else { autoRafId = null; if (onDone) onDone(); }
+    }
+    autoRafId = requestAnimationFrame(step);
+  }
+
+  autoBtn.addEventListener('click', () => {
+    if (autoBtn.classList.contains('is-playing')) {
+      stopAutoShowcase();
+      return;
+    }
+    stopAutoShowcase();
+    autoBtn.classList.add('is-playing');
+    autoBtn.textContent = '■ 停止演示';
+
+    // 1. 重播 00:01 开场
+    targetPos = 0; continuousPos = 0; activeIndex = 0; syncDiscreteTexts(false);
+    playIntroSequence();
+
+    // 2. 慢速连续滑过 蓝 -> 紫 -> 暖青柠 -> 珊瑚红（展示柔光与星环连续流淌混色）
+    autoTimers.push(setTimeout(() => {
+      autoDragOverride = true;
+      animateValue(0, 3, 2900, v => { continuousPos = v; targetPos = v; }, () => { autoDragOverride = false; });
+    }, 1450));
+
+    // 3. 切回日本紫并 FLIP 展开详情，再折回
+    autoTimers.push(setTimeout(() => { snapToCardIndex(1); }, 4650));
+    autoTimers.push(setTimeout(() => { expandWithFLIP(1); }, 5200));
+    autoTimers.push(setTimeout(() => { collapseWithFLIP(); }, 7100));
+
+    // 4. 虚拟指尖压上粒子环绕圈拨动（展示 00:17 物理排斥凹坑）
+    autoTimers.push(setTimeout(() => {
+      snapToCardIndex(0);
+      pointerActive = true;
+      fingerDot.classList.add('visible');
+      animateValue(-0.35, 1.85, 2200, ang => {
+        const rx = 266 + Math.cos(ang) * 182;
+        const ry = 266 + Math.sin(ang) * 182;
+        pointerX = rx; pointerY = ry;
+        fingerDot.style.left = `${196.5 + Math.cos(ang) * 91}px`;
+        fingerDot.style.top = `${133 + Math.sin(ang) * 91}px`;
+        let cwA = ang + Math.PI / 2;
+        if (cwA < 0) cwA += TWO_PI;
+        for (let i = 0; i < CARDS.length; i++) {
+          if (cwA >= CARDS[i].cwStart && cwA < CARDS[i].cwEnd) { snapToCardIndex(i); break; }
+        }
+      }, () => {
+        pointerActive = false;
+        fingerDot.classList.remove('visible');
+        snapToCardIndex(0);
+        autoTimers.push(setTimeout(stopAutoShowcase, 700));
+      });
+    }, 7750));
+  });
+
+  /* =========================================================
+     9. Screen 02 / Screen 03 / Screen 04 初始化（4 层精密星阵同步）
+     ========================================================= */
+  const S2_NODES = [
+    { name: '东京 JP-01 · SoftBank', sub: 'Hysteria2 · 4K 秒开', ms: '58', speed: '↓ 6.42 MB/s' },
+    { name: '大阪 JP-02 · CN2 GIA', sub: 'VLESS Reality · 游戏稳 ping', ms: '64', speed: '↓ 5.38 MB/s' },
+    { name: '东京 JP-03 · 原生解锁', sub: 'VLESS Vision · 流媒体全解', ms: '67', speed: '↓ 4.76 MB/s' },
+    { name: '东京 JP-04 · IPLC 内网', sub: 'AnyTLS · 晚高峰零丢包', ms: '54', speed: '↓ 7.12 MB/s' },
+    { name: '京都 JP-05 · 极简备用', sub: 'Trojan · 低功耗模式', ms: '75', speed: '↓ 3.40 MB/s' },
+    { name: '分流命中 · 日本流媒体', sub: '规则直击 · 无需手动切', ms: '99.4%', speed: '今日 612 MB' },
+    { name: '节点延迟历史均值', sub: '过去 24 小时采样', ms: '61 ms', speed: '抖动 2.1 ms' }
+  ];
+  let s2Selected = 0, s2Connected = true;
+  function renderS2List() {
+    const host = document.getElementById('s2NodeList');
+    host.innerHTML = '';
+    S2_NODES.forEach((n, idx) => {
+      const row = document.createElement('div');
+      row.className = 'detail-list-row' + (idx === s2Selected ? ' is-selected' : '');
+      row.innerHTML = `
+        <div class="detail-row-left">
+          <span class="detail-row-dot"></span>
+          <div style="min-width:0;">
+            <div class="detail-row-name">${n.name}</div>
+            <div class="detail-row-sub">${n.sub}</div>
+          </div>
+        </div>
+        <div class="detail-row-right">
+          <div class="detail-row-primary">${n.ms.includes('%') || n.ms.includes('ms') ? n.ms : n.ms + ' ms'}</div>
+          <div class="detail-row-secondary">${n.speed}</div>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        if (idx < 5) {
+          s2Selected = idx;
+          document.getElementById('s2Latency').innerHTML = `${n.ms}<span class="unit">ms</span>`;
+          document.getElementById('s2Meta').textContent = `${n.name.split('·')[0].trim()} · ${n.speed}`;
+          renderS2List();
+        }
+      });
+      host.appendChild(row);
+    });
+  }
+  document.getElementById('s2ConnBtn').addEventListener('click', () => {
+    s2Connected = !s2Connected;
+    document.getElementById('s2ConnText').textContent = s2Connected ? '已连接' : '已断开';
+  });
+  renderS2List();
+
+  let selectedTier = { gb: 70, price: '¥15', title: '标准包' };
+  const obsidianCard = document.getElementById('obsidianCard');
+  obsidianCard.addEventListener('pointermove', e => {
+    const r = obsidianCard.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    obsidianCard.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 7}deg)`;
+  });
+  obsidianCard.addEventListener('pointerleave', () => { obsidianCard.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
+
+  const tierItems = document.querySelectorAll('#tierGroup .tier-item');
+  const buyBtn = document.getElementById('buyTierBtn');
+  tierItems.forEach(item => {
+    item.addEventListener('click', () => {
+      tierItems.forEach(el => { el.classList.remove('selected'); el.querySelector('.tier-radio').innerHTML = ''; });
+      item.classList.add('selected');
+      item.querySelector('.tier-radio').innerHTML = '<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.2L4.9 8.8L9.8 3.3" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      selectedTier = { gb: Number(item.dataset.gb), price: item.dataset.price, title: item.dataset.title };
+      buyBtn.textContent = `立即补充 · ${selectedTier.gb} GB（${selectedTier.price}）`;
+    });
+  });
+  buyBtn.addEventListener('click', () => {
+    currentPassRemain += selectedTier.gb;
+    currentPassTotal += selectedTier.gb;
+    document.getElementById('passRemainNum').innerHTML = `${currentPassRemain.toFixed(1)}<span>GB</span>`;
+    document.getElementById('passTotalGranted').textContent = `${currentPassTotal}`;
+    document.getElementById('passBarFill').style.width = `${Math.min(100, Math.round((currentPassRemain / currentPassTotal) * 100))}%`;
+    document.getElementById('passSerial').textContent = `NO.${String(Math.round(currentPassRemain * 100)).padStart(6, '0')}`;
+    document.getElementById('passToast').textContent = `✓ 已入账 +${selectedTier.gb} GB（${selectedTier.title} ${selectedTier.price}）`;
+    syncDiscreteTexts(false);
+  });
+
+  // 4 层精密同心星阵（与 YuganStaticStardustRing.swift 100% 同步）
+  function drawPrecisionStaticRing(canvasId, fraction, rgb) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const cx = w / 2, cy = h / 2;
+    const outerR = w * 0.40;
+    const innerR = w * 0.285;
+    ctx.clearRect(0, 0, w, h);
+
+    const rSeed = mulberry32(canvasId.length * 773 + 91);
+    const span = fraction * TWO_PI;
+    const [rC, gC, bC] = rgb;
+    const ringCounts = [30, 36, 42, 48];
+
+    ringCounts.forEach((cnt, rIdx) => {
+      const radialT = rIdx / (ringCounts.length - 1);
+      const stagger = (rIdx % 2 === 0) ? 0 : Math.PI / cnt;
+      const baseR = innerR + (outerR - innerR) * radialT;
+
+      for (let i = 0; i < cnt; i++) {
+        const cwA = ((i / cnt) * TWO_PI + stagger + (rSeed() - 0.5) * 0.03) % TWO_PI;
+        const worldA = -Math.PI / 2 + cwA;
+        const inArc = cwA <= span;
+        const edge = inArc ? Math.min(1, cwA / 0.16, (span - cwA) / 0.16) : 0;
+        const rad = baseR + (inArc ? w * 0.014 * edge * (0.4 + 0.6 * radialT) : 0);
+        const px = cx + Math.cos(worldA) * rad;
+        const py = cy + Math.sin(worldA) * rad;
+
+        if (inArc && edge > 0.05) {
+          const core = (w / 220) * (2.2 + 1.3 * rSeed()) * (0.55 + 0.45 * edge);
+          const bloom = core * 3.0;
+          const g = ctx.createRadialGradient(px, py, 0.2, px, py, bloom);
+          g.addColorStop(0, `rgba(255,255,255,${0.98 * edge})`);
+          g.addColorStop(0.32, `rgba(${Math.min(255, rC + 78)},${Math.min(255, gC + 78)},${Math.min(255, bC + 78)},${0.82 * edge})`);
+          g.addColorStop(0.68, `rgba(${rC},${gC},${bC},${0.30 * edge})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, bloom, 0, TWO_PI);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(242,246,255,${0.36 + 0.26 * rSeed()})`;
+          ctx.beginPath();
+          ctx.arc(px, py, (w / 220) * 1.25, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+    });
+  }
+
+  let laIsOrchid = false;
+  function renderLiveActivitySheen() {
+    const card = document.getElementById('lockLiveCard');
+    const dot = document.getElementById('laDot');
+    const lbl = document.getElementById('laTintLabel');
+    if (laIsOrchid) {
+      card.style.setProperty('--la-mid', '#df4eff');
+      card.style.setProperty('--la-deep', '#621394');
+      card.style.setProperty('--la-border', 'rgba(240,140,255,0.44)');
+      card.style.setProperty('--la-rim', 'rgba(255,226,255,0.78)');
+      dot.style.boxShadow = '0 0 10px 2px #df4eff';
+      lbl.textContent = '霓虹紫流光 · 点环切换';
+      drawPrecisionStaticRing('la-ring-canvas', 0.62, [223, 78, 255]);
+    } else {
+      card.style.setProperty('--la-mid', '#5463ff');
+      card.style.setProperty('--la-deep', '#1d228a');
+      card.style.setProperty('--la-border', 'rgba(134,148,255,0.40)');
+      card.style.setProperty('--la-rim', 'rgba(216,221,255,0.72)');
+      dot.style.boxShadow = '0 0 10px 2px #6275ff';
+      lbl.textContent = '钴蓝流光 · 点环切换';
+      drawPrecisionStaticRing('la-ring-canvas', 0.62, [84, 99, 255]);
+    }
+  }
+  document.getElementById('lockLiveCard').addEventListener('click', () => {
+    laIsOrchid = !laIsOrchid;
+    renderLiveActivitySheen();
+  });
+
+  // 新人注册领 1 GB 交互抽屉
+  const authBackdrop = document.getElementById('authModalBackdrop');
+  const homeTrialPill = document.getElementById('homeTrialPill');
+  let trialClaimedInPreview = false;
+
+  homeTrialPill.addEventListener('click', () => {
+    stopAutoShowcase();
+    authBackdrop.classList.add('open');
+  });
+  document.getElementById('closeAuthBtn').addEventListener('click', () => authBackdrop.classList.remove('open'));
+  authBackdrop.addEventListener('click', e => { if (e.target === authBackdrop) authBackdrop.classList.remove('open'); });
+
+  document.getElementById('previewAuthForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = document.getElementById('previewAuthMsg');
+    if (trialClaimedInPreview) {
+      msg.style.color = '#fbbf24';
+      msg.textContent = '本设备已领取过 1.0 GB 新人体验，请前往流量通证选购按量包';
+      return;
+    }
+    const email = document.getElementById('previewAuthEmail').value.trim();
+    if (email.length < 4) return;
+    trialClaimedInPreview = true;
+    currentPassRemain += 1.0;
+    currentPassTotal += 1;
+    document.getElementById('passRemainNum').innerHTML = `${currentPassRemain.toFixed(1)}<span>GB</span>`;
+    document.getElementById('passTotalGranted').textContent = `${currentPassTotal}`;
+    homeTrialPill.classList.add('claimed');
+    homeTrialPill.innerHTML = `<span>${email.slice(0, 1).toUpperCase()} · 已领 1G</span>`;
+    msg.style.color = '#4ade80';
+    msg.textContent = '✓ 注册成功！已免费发放 +1.0 GB 新人体验流量';
+    pulseTime = performance.now();
+    syncDiscreteTexts(false);
+    setTimeout(() => authBackdrop.classList.remove('open'), 950);
+  });
+
+  // 支持 URL hash 验收状态（便于逐帧 2x Retina 验收每个真实交互瞬间）
+  function applyHashState() {
+    const h = (location.hash || '').replace('#', '');
+    if (h === 'auth-trial') {
+      authBackdrop.classList.add('open');
+    } else if (h === 'mid-drag') {
+      // 模拟拖动卡片中途 45%（蓝 -> 紫过渡，核对双卡渐明渐暗 + 星环流淌混色）
+      autoDragOverride = true;
+      continuousPos = 0.45;
+      targetPos = 0.45;
+      renderCarouselFrame(continuousPos);
+      syncDiscreteTexts(false);
+    } else if (h === 'finger-repulse') {
+      // 模拟视频 00:17 大拇指直接压在粒子环 4 点钟位置的真实物理排斥凹坑
+      pointerActive = true;
+      const ang = 0.35; // 右下约 4 点钟位置
+      pointerX = 266 + Math.cos(ang) * 184;
+      pointerY = 266 + Math.sin(ang) * 184;
+      fingerDot.style.left = `${196.5 + Math.cos(ang) * 92}px`;
+      fingerDot.style.top = `${133 + Math.sin(ang) * 92}px`;
+      fingerDot.classList.add('visible');
+      // 预推进弹簧 24 步到达饱满凹坑稳态
+      for (let step = 0; step < 24; step++) renderStardustRing(performance.now() + step * 16, 0.016);
+    } else if (h === 'coral-state') {
+      continuousPos = 3; targetPos = 3; activeIndex = 3;
+      renderCarouselFrame(3); syncDiscreteTexts(false);
+    } else if (h === 'lime-state') {
+      continuousPos = 2; targetPos = 2; activeIndex = 2;
+      renderCarouselFrame(2); syncDiscreteTexts(false);
+    } else if (h === 'expanded') {
+      continuousPos = 0; targetPos = 0; activeIndex = 0;
+      renderCarouselFrame(0); syncDiscreteTexts(false);
+      expandWithFLIP(0);
+    }
+  }
+
+  syncDiscreteTexts(false);
+  renderCarouselFrame(0);
+  renderLiveActivitySheen();
+  drawPrecisionStaticRing('w-small-ring', 0.66, [84, 99, 255]);
+  drawPrecisionStaticRing('w-med-ring', 0.72, [84, 99, 255]);
+  applyHashState();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

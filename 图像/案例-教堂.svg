@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs>
+    <radialGradient id="paperBg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#F6F5F1"/>
+      <stop offset="100%" stop-color="#E4E2DA"/>
+    </radialGradient>
+    <linearGradient id="sunWash" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#101113" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#paperBg)"/>
+  <rect width="900" height="600" fill="url(#sunWash)"/>
+  <path d="M0 0V600M45 0V600M90 0V600M135 0V600M180 0V600M225 0V600M270 0V600M315 0V600M360 0V600M405 0V600M450 0V600M495 0V600M540 0V600M585 0V600M630 0V600M675 0V600M720 0V600M765 0V600M810 0V600M855 0V600M900 0V600M0 0H900M0 45H900M0 90H900M0 135H900M0 180H900M0 225H900M0 270H900M0 315H900M0 360H900M0 405H900M0 450H900M0 495H900M0 540H900M0 585H900" fill="none" stroke="#101113" stroke-width="0.45" opacity="0.075"/>
+  <circle cx="450" cy="300" r="228" fill="none" stroke="#101113" stroke-width="0.7" stroke-dasharray="2 7" opacity="0.16"/>
+  <ellipse cx="452" cy="448" rx="236" ry="38" fill="#101113" opacity="0.055"/>
+  <g stroke="#E2E0D9" stroke-width="1.15" stroke-linejoin="round"><polygon points="407.4,480.76 684.6,401.56 492.6,293.56 215.4,372.76" fill="#E2E0D9"/><polygon points="407.4,487.6 684.6,408.4 684.6,401.56 407.4,480.76" fill="#686B73"/><polygon points="215.4,379.6 407.4,487.6 407.4,480.76 215.4,372.76" fill="#14151A"/><polygon points="409.3,437.44 627.7,375.04 615.22,368.02 396.82,430.42" fill="#686B73"/><polygon points="409.3,468.22 627.7,405.82 627.7,375.04 409.3,437.44" fill="#686B73"/><polygon points="396.82,461.2 409.3,468.22 409.3,437.44 396.82,430.42" fill="#14151A"/><polygon points="387.86,425.38 606.26,362.98 593.78,355.96 375.38,418.36" fill="#686B73"/><polygon points="387.86,456.16 606.26,393.76 606.26,362.98 387.86,425.38" fill="#686B73"/><polygon points="375.38,449.14 387.86,456.16 387.86,425.38 375.38,418.36" fill="#14151A"/><polygon points="366.42,413.32 584.82,350.92 572.34,343.9 353.94,406.3" fill="#686B73"/><polygon points="366.42,444.1 584.82,381.7 584.82,350.92 366.42,413.32" fill="#686B73"/><polygon points="353.94,437.08 366.42,444.1 366.42,413.32 353.94,406.3" fill="#14151A"/><polygon points="344.98,401.26 563.38,338.86 550.9,331.84 332.5,394.24" fill="#686B73"/><polygon points="344.98,432.04 563.38,369.64 563.38,338.86 344.98,401.26" fill="#686B73"/><polygon points="332.5,425.02 344.98,432.04 344.98,401.26 332.5,394.24" fill="#14151A"/><polygon points="323.54,389.2 541.94,326.8 529.46,319.78 311.06,382.18" fill="#686B73"/><polygon points="323.54,419.98 541.94,357.58 541.94,326.8 323.54,389.2" fill="#686B73"/><polygon points="311.06,412.96 323.54,419.98 323.54,389.2 311.06,382.18" fill="#14151A"/><polygon points="302.1,377.14 520.5,314.74 508.02,307.72 289.62,370.12" fill="#686B73"/><polygon points="302.1,407.92 520.5,345.52 520.5,314.74 302.1,377.14" fill="#686B73"/><polygon points="289.62,400.9 302.1,407.92 302.1,377.14 289.62,370.12" fill="#14151A"/><polygon points="247.4,175.3 254.54,173.26 222.54,155.26 215.4,157.3" fill="#E2E0D9"/><polygon points="247.4,397.6 254.54,395.56 254.54,173.26 247.4,175.3" fill="#686B73"/><polygon points="215.4,379.6 247.4,397.6 247.4,175.3 215.4,157.3" fill="#14151A"/><polygon points="215.4,151.6 492.6,72.4 486.2,68.8 209,148" fill="#14151A"/><polygon points="215.4,379.6 492.6,300.4 492.6,72.4 215.4,151.6" fill="#686B73"/><polygon points="209,376 215.4,379.6 215.4,151.6 209,148" fill="#14151A"/><polygon points="351.4,114.1 357.7,112.3 356.42,111.58 350.12,113.38" fill="#E2E0D9"/><polygon points="351.4,342.1 357.7,340.3 357.7,112.3 351.4,114.1" fill="#686B73"/><polygon points="350.12,341.38 351.4,342.1 351.4,114.1 350.12,113.38" fill="#14151A"/><polygon points="217.64,242.35 494.84,163.15 493.56,162.43 216.36,241.63" fill="#E2E0D9"/><polygon points="217.64,248.62 494.84,169.42 494.84,163.15 217.64,242.35" fill="#686B73"/><polygon points="216.36,247.9 217.64,248.62 217.64,242.35 216.36,241.63" fill="#14151A"/><polygon points="684.6,180.4 691.32,178.48 499.32,70.48 492.6,72.4" fill="#E2E0D9"/><polygon points="684.6,408.4 691.32,406.48 691.32,178.48 684.6,180.4" fill="#686B73"/><polygon points="492.6,300.4 684.6,408.4 684.6,180.4 492.6,72.4" fill="#14151A"/></g>
+  <g fill="none" stroke="#121317" stroke-width="0.75" opacity="0.42">
+    <path d="M 450 18 L 450 32 M 443 25 L 457 25"/>
+    <path d="M 450 568 L 450 582 M 443 575 L 457 575"/>
+    <line x1="28" y1="300" x2="42" y2="300"/>
+    <line x1="858" y1="300" x2="872" y2="300"/>
+  </g>
+  <text x="34" y="566" font-family="SF Mono, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#121317" opacity="0.46">AXON · 02  /  CHURCH OF THE LIGHT   ·   TADAO ANDO · 1989</text>
+</svg>

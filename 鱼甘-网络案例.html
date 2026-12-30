@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>网络案例 · YUGAN 鱼甘</title>
+  <link rel="icon" type="image/svg+xml" href="图像/品牌-02流体Y.svg">
+  <link rel="stylesheet" href="曜镜-基底.css">
+  <link rel="stylesheet" href="档案-版式.css">
+</head>
+<body class="archive-page theme-ivory" data-section="references">
+  <header class="arch-header">
+    <div class="arch-shell arch-header-inner">
+      <a class="arch-brand" href="鱼甘-曜镜首页.html#p3" data-keep-hash aria-label="返回鱼甘首页">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M 22 22 C 26 22, 34 22, 38 22 C 41 44, 51 56, 62 63 L 62 104 L 49 104 L 49 69 C 33 58, 24 43, 22 22 Z" fill="currentColor"/>
+          <path d="M 98 22 C 95 45, 83 59, 68 65 L 68 51 C 77 45, 82 35, 84 22 Z" fill="currentColor"/>
+        </svg>
+        <span>YUGAN</span>
+      </a>
+      <nav class="arch-nav" aria-label="栏目切换">
+        <a href="鱼甘-室内作品.html#p3" data-keep-hash data-num="01">室内作品</a>
+        <a href="鱼甘-网络案例.html#p3" data-keep-hash data-num="02" aria-current="page">网络案例</a>
+        <a href="鱼甘-模型下载.html#p3" data-keep-hash data-num="03">模型下载</a>
+        <a href="鱼甘-软件设计.html#p3" data-keep-hash data-num="04">软件设计</a>
+        <a href="鱼甘-关于.html#p3" data-keep-hash data-num="05">关于鱼甘</a>
+      </nav>
+      <a class="arch-back" id="arch-back" href="鱼甘-曜镜首页.html#p3" data-keep-hash>← HOME</a>
+    </div>
+  </header>
+
+  <main class="arch-shell">
+    <section class="arch-hero" data-watermark="ARCHIVE">
+      <div class="hero-title-block">
+        <span class="arch-kicker">02 / ARCHITECTURAL ARCHIVE · AXONOMETRIC STUDY</span>
+        <h1>网络案例</h1>
+      </div>
+      <div class="hero-aside">
+        <p class="arch-hero-note">建筑、空间与尺度研究摘录。统一采用单色轴测版画制图呈现，严格保留原作者署名与原始出处链接，随时溯源查阅。</p>
+        <div class="hero-specs">
+          <span>ENTRIES <strong id="hero-count">04</strong></span>
+          <span>DRAWING <strong>AXONOMETRIC</strong></span>
+          <span>CREDITS <strong>VERIFIED</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="arch-toolbar" aria-label="筛选与视图工具">
+      <div class="filter-pills" id="filter-pills" role="group" aria-label="按类型筛选"></div>
+      <div class="toolbar-right">
+        <div class="search-box">
+          <input type="search" id="arch-search" placeholder="检索案例名称或建筑师" aria-label="检索网络案例">
+          <button type="button" class="search-clear" id="search-clear" aria-label="清除搜索" hidden>×</button>
+        </div>
+        <select class="sort-select" id="arch-sort" aria-label="排序方式">
+          <option value="default">ORDER · DEFAULT</option>
+          <option value="title-asc">TITLE · A–Z</option>
+          <option value="reverse">ORDER · REVERSE</option>
+        </select>
+        <div class="view-switch" role="group" aria-label="切换浏览视图">
+          <button type="button" class="view-btn" data-view="gallery" aria-pressed="true">GALLERY</button>
+          <button type="button" class="view-btn" data-view="index" aria-pressed="false">INDEX</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="arch-status">
+      <span id="arch-status-text">ARCHIVE INDEX</span>
+      <span id="arch-page-info">PAGE 01 / 01</span>
+    </div>
+
+    <div id="archive-root"></div>
+    <nav class="arch-pager" id="arch-pager" aria-label="分页导航" hidden></nav>
+  </main>
+
+  <footer class="arch-shell arch-footer">
+    <span>YUGAN · 02 ARCHITECTURAL ARCHIVE</span>
+    <span>PRESS ESC TO RETURN STAGE</span>
+  </footer>
+
+  <div class="arch-modal" id="arch-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-stage">
+        <div class="modal-img-wrap">
+          <img id="modal-img" alt="">
+        </div>
+        <div class="modal-img-bar">
+          <span id="modal-img-count">VIEW 01 / 01</span>
+          <div class="modal-img-nav">
+            <button type="button" id="modal-prev" aria-label="上一张">←</button>
+            <button type="button" id="modal-next" aria-label="下一张">→</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-top">
+          <span class="modal-tag" id="modal-tag"></span>
+          <button type="button" class="modal-close" id="modal-close">CLOSE ×</button>
+        </div>
+        <h2 id="modal-title"></h2>
+        <div class="modal-meta" id="modal-meta"></div>
+        <p class="modal-text" id="modal-text"></p>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="档案-内容.js"></script>
+  <script src="档案-浏览.js"></script>
+</body>
+</html>

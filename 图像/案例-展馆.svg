@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs>
+    <radialGradient id="paperBg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#F6F5F1"/>
+      <stop offset="100%" stop-color="#E4E2DA"/>
+    </radialGradient>
+    <linearGradient id="sunWash" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#101113" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#paperBg)"/>
+  <rect width="900" height="600" fill="url(#sunWash)"/>
+  <path d="M0 0V600M45 0V600M90 0V600M135 0V600M180 0V600M225 0V600M270 0V600M315 0V600M360 0V600M405 0V600M450 0V600M495 0V600M540 0V600M585 0V600M630 0V600M675 0V600M720 0V600M765 0V600M810 0V600M855 0V600M900 0V600M0 0H900M0 45H900M0 90H900M0 135H900M0 180H900M0 225H900M0 270H900M0 315H900M0 360H900M0 405H900M0 450H900M0 495H900M0 540H900M0 585H900" fill="none" stroke="#101113" stroke-width="0.45" opacity="0.075"/>
+  <circle cx="450" cy="300" r="228" fill="none" stroke="#101113" stroke-width="0.7" stroke-dasharray="2 7" opacity="0.16"/>
+  <ellipse cx="452" cy="448" rx="236" ry="38" fill="#101113" opacity="0.055"/>
+  <g stroke="#14151A" stroke-width="1.15" stroke-linejoin="round"><polygon points="304,472.9 766,340.9 606,250.9 144,382.9" fill="#14151A"/><polygon points="304,490 766,358 766,340.9 304,472.9" fill="#686B73"/><polygon points="144,400 304,490 304,472.9 144,382.9" fill="#E2E0D9"/><polygon points="292,280.9 586,196.9 579.6,193.3 285.6,277.3" fill="#14151A"/><polygon points="292,394.9 586,310.9 586,196.9 292,280.9" fill="#686B73"/><polygon points="285.6,391.3 292,394.9 292,280.9 285.6,277.3" fill="#E2E0D9"/><polygon points="529.4,275.5 536.96,273.34 460.16,230.14 452.6,232.3" fill="#14151A"/><polygon points="529.4,389.5 536.96,387.34 536.96,273.34 529.4,275.5" fill="#686B73"/><polygon points="452.6,346.3 529.4,389.5 529.4,275.5 452.6,232.3" fill="#E2E0D9"/><polygon points="359.2,318.7 362.56,317.74 360,316.3 356.64,317.26" fill="#14151A"/><polygon points="359.2,432.7 362.56,431.74 362.56,317.74 359.2,318.7" fill="#686B73"/><polygon points="356.64,431.26 359.2,432.7 359.2,318.7 356.64,317.26" fill="#E2E0D9"/><polygon points="594.4,251.5 597.76,250.54 595.2,249.1 591.84,250.06" fill="#14151A"/><polygon points="594.4,365.5 597.76,364.54 597.76,250.54 594.4,251.5" fill="#686B73"/><polygon points="591.84,364.06 594.4,365.5 594.4,251.5 591.84,250.06" fill="#E2E0D9"/><polygon points="330,328.21 687,226.21 571.8,161.41 214.8,263.41" fill="#14151A"/><polygon points="330,337.9 687,235.9 687,226.21 330,328.21" fill="#686B73"/><polygon points="214.8,273.1 330,337.9 330,328.21 214.8,263.41" fill="#E2E0D9"/><polygon points="346,460.33 472,424.33 465.92,420.91 339.92,456.91" fill="#14151A"/><polygon points="346,464.89 472,428.89 472,424.33 346,460.33" fill="#686B73"/><polygon points="339.92,461.47 346,464.89 346,460.33 339.92,456.91" fill="#E2E0D9"/><polygon points="352.08,468.025 478.08,432.025 472,428.605 346,464.605" fill="#14151A"/><polygon points="352.08,472.585 478.08,436.585 478.08,432.025 352.08,468.025" fill="#686B73"/><polygon points="346,469.165 352.08,472.585 352.08,468.025 346,464.605" fill="#E2E0D9"/><polygon points="358.16,475.72 484.16,439.72 478.08,436.3 352.08,472.3" fill="#14151A"/><polygon points="358.16,480.28 484.16,444.28 484.16,439.72 358.16,475.72" fill="#686B73"/><polygon points="352.08,476.86 358.16,480.28 358.16,475.72 352.08,472.3" fill="#E2E0D9"/><polygon points="364.24,483.415 490.24,447.415 484.16,443.995 358.16,479.995" fill="#14151A"/><polygon points="364.24,487.975 490.24,451.975 490.24,447.415 364.24,483.415" fill="#686B73"/><polygon points="358.16,484.555 364.24,487.975 364.24,483.415 358.16,479.995" fill="#E2E0D9"/></g>
+  <g fill="none" stroke="#121317" stroke-width="0.75" opacity="0.42">
+    <path d="M 450 18 L 450 32 M 443 25 L 457 25"/>
+    <path d="M 450 568 L 450 582 M 443 575 L 457 575"/>
+    <line x1="28" y1="300" x2="42" y2="300"/>
+    <line x1="858" y1="300" x2="872" y2="300"/>
+  </g>
+  <text x="34" y="566" font-family="SF Mono, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#121317" opacity="0.46">AXON · 01  /  BARCELONA PAVILION   ·   MIES VAN DER ROHE · 1929</text>
+</svg>

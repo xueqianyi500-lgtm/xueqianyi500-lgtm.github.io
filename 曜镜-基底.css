@@ -1,0 +1,95 @@
+/* 鱼甘 · 曜镜 —— 顶奢无色系建筑摄影调基底（黑曜 #070709 ↔ 象牙白 #F2F1ED） */
+:root {
+  --obsidian: #070709;
+  --graphite: #141518;
+  --ivory: #F2F1ED;
+  --paper: #F6F5F1;
+  --mist: #F4F5F7;
+  --ink: #0F1012;
+  --ink-muted: rgba(15, 16, 18, 0.44);
+  --light: #F4F3EF;
+  --light-muted: rgba(244, 243, 239, 0.46);
+  --font-sans: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'SF Mono', 'Menlo', ui-monospace, Consolas, monospace;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-silk: cubic-bezier(0.25, 0.85, 0.25, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--obsidian);
+  color: var(--light);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button, a, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button, a {
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-muted: rgba(0, 0, 0, 0.85);
+    --light-muted: rgba(255, 255, 255, 0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

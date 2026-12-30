@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>光庭 · 日照交互 · YUGAN 鱼甘</title>
+  <link rel="icon" type="image/svg+xml" href="../图像/品牌-02流体Y.svg">
+  <link rel="stylesheet" href="../曜镜-基底.css">
+  <link rel="stylesheet" href="../档案-版式.css">
+  <style>
+    .study-main {
+      padding: clamp(36px, 6vh, 72px) 0 56px;
+      display: grid;
+      grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
+      gap: clamp(28px, 4.8vw, 68px);
+      align-items: center;
+      min-height: calc(100svh - 156px);
+    }
+    .study-copy {
+      position: relative;
+      padding-left: 22px;
+    }
+    .study-copy::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 4px;
+      bottom: 4px;
+      width: 8px;
+      background-image: repeating-linear-gradient(to bottom, var(--page-hair-strong) 0 1px, transparent 1px 9px);
+    }
+    .study-copy h1 {
+      margin: 0 0 18px;
+      font-family: var(--font-serif);
+      font-size: clamp(46px, 5.6vw, 84px);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: 0.06em;
+    }
+    .study-copy p {
+      margin: 0 0 28px;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--page-muted);
+      max-width: 24em;
+    }
+    .solar-readout {
+      border-top: 1px solid var(--page-hair);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--page-muted);
+    }
+    .solar-readout strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--page-fg);
+    }
+    .study-figure { margin: 0; }
+    .study-panel-wrap {
+      position: relative;
+      padding: 10px;
+    }
+    .study-panel-wrap .c-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--page-hair-strong);
+      border-style: solid;
+      border-width: 0;
+      pointer-events: none;
+    }
+    .study-panel-wrap .c-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+    .study-panel-wrap .c-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+    .study-panel-wrap .c-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+    .study-panel-wrap .c-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+    .study-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #141311;
+      border: 1px solid var(--page-hair);
+    }
+    .study-panel img {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      max-width: none;
+      object-fit: cover;
+      will-change: transform, filter;
+    }
+    #sun-beam {
+      position: absolute;
+      inset: -10% -48%;
+      width: 196%;
+      height: 120%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      background: linear-gradient(114deg, transparent 28%, rgba(255, 224, 178, 0.42) 44%, transparent 62%);
+      will-change: transform;
+    }
+    .study-bar {
+      margin-top: 16px;
+      padding: 14px 10px 0;
+      border-top: 1px solid var(--page-hair);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--page-muted);
+    }
+    .study-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--page-fg);
+    }
+    .study-bar input[type="range"] {
+      width: 220px;
+      accent-color: #101113;
+      cursor: pointer;
+    }
+    @media (max-width: 860px) {
+      .study-main { grid-template-columns: 1fr; min-height: auto; }
+    }
+  </style>
+</head>
+<body class="archive-page theme-ivory">
+  <header class="arch-header">
+    <div class="arch-shell arch-header-inner">
+      <a class="arch-brand" href="../鱼甘-曜镜首页.html#p3" id="brand-home" aria-label="返回鱼甘首页">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M 22 22 C 26 22, 34 22, 38 22 C 41 44, 51 56, 62 63 L 62 104 L 49 104 L 49 69 C 33 58, 24 43, 22 22 Z" fill="currentColor"/>
+          <path d="M 98 22 C 95 45, 83 59, 68 65 L 68 51 C 77 45, 82 35, 84 22 Z" fill="currentColor"/>
+        </svg>
+        <span>YUGAN · 光庭</span>
+      </a>
+      <a class="arch-back" id="back-works" href="../鱼甘-室内作品.html#p3">← 返回室内作品</a>
+    </div>
+  </header>
+
+  <main class="arch-shell study-main">
+    <section class="study-copy">
+      <span class="arch-kicker">SPATIAL LIGHT INSTALLATION · 01</span>
+      <h1>光庭</h1>
+      <p>一扇拱窗，一张长凳。拖动右侧光线角度滑轨，观察日光如何切分暖灰墙面与长凳投影。</p>
+      <div class="solar-readout">
+        <div>AZIMUTH<strong id="az-val">142.0°</strong></div>
+        <div>ALTITUDE<strong id="alt-val">36.5°</strong></div>
+      </div>
+    </section>
+
+    <figure class="study-figure">
+      <div class="study-panel-wrap">
+        <span class="c-corner c-tl" aria-hidden="true"></span>
+        <span class="c-corner c-tr" aria-hidden="true"></span>
+        <span class="c-corner c-bl" aria-hidden="true"></span>
+        <span class="c-corner c-br" aria-hidden="true"></span>
+        <div class="study-panel">
+          <img id="light-img" src="../图像/相位-光庭.webp" alt="暖色空间习作，拱窗前摆放黑色长凳与石球">
+          <div id="sun-beam" aria-hidden="true"></div>
+        </div>
+      </div>
+      <figcaption class="study-bar">
+        <label>SOLAR POSITION <input type="range" id="sun-range" min="0" max="100" value="50"></label>
+        <button type="button" class="act-link" id="sun-pause" aria-pressed="true">Ⅱ 暂停日照</button>
+      </figcaption>
+    </figure>
+  </main>
+
+  <footer class="arch-shell arch-footer">
+    <span>YUGAN · SPATIAL LIGHT STUDY</span>
+    <span>PRESS ESC TO RETURN</span>
+  </footer>
+
+  <script>
+    (function () {
+      const HASH_RE = /^#p[3-9](?:-(?:fluid|torus|monolith|vault))?(?:-(?:ring|helix|wave|focus))?$/;
+      const h = HASH_RE.test((location.hash || '').toLowerCase()) ? location.hash.toLowerCase() : '#p3';
+      const back = document.getElementById('back-works');
+      const home = document.getElementById('brand-home');
+      back.href = '../鱼甘-室内作品.html' + h;
+      home.href = '../鱼甘-曜镜首页.html' + h;
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); window.location.href = back.href; }
+      });
+
+      const img = document.getElementById('light-img');
+      const beam = document.getElementById('sun-beam');
+      const range = document.getElementById('sun-range');
+      const btn = document.getElementById('sun-pause');
+      const azVal = document.getElementById('az-val');
+      const altVal = document.getElementById('alt-val');
+      let running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let t = 0, last = 0;
+
+      function syncBtn() {
+        btn.textContent = running ? 'Ⅱ 暂停日照' : '▷ 播放日照';
+        btn.setAttribute('aria-pressed', String(running));
+      }
+      btn.addEventListener('click', () => { running = !running; syncBtn(); });
+      syncBtn();
+
+      function draw(sec) {
+        const val = Number(range.value);
+        const pos = val * 0.012 - 0.6;
+        img.style.transform = `translate3d(${(1.2 * Math.sin(0.32 * sec) + pos * 2.8).toFixed(2)}%, 0, 0) scale(${(1.04 - 0.025 * Math.cos(sec * 0.42)).toFixed(4)})`;
+        img.style.filter = `brightness(${(0.99 + 0.16 * pos + 0.03 * Math.sin(0.45 * sec)).toFixed(3)})`;
+        beam.style.transform = `translate3d(${(pos * 28 + 10 * Math.sin(sec * 0.46)).toFixed(2)}%, 0, 0)`;
+        if (azVal) azVal.textContent = `${(110 + val * 0.64 + 2.5 * Math.sin(sec * 0.4)).toFixed(1)}°`;
+        if (altVal) altVal.textContent = `${(24 + Math.sin(val * 0.0314) * 24 + 1.2 * Math.cos(sec * 0.35)).toFixed(1)}°`;
+      }
+
+      range.addEventListener('input', () => draw(t));
+      function loop(ts) {
+        if (running) {
+          t += last ? Math.min(0.08, (ts - last) / 1000) : 0;
+          draw(t);
+        }
+        last = ts;
+        requestAnimationFrame(loop);
+      }
+      draw(0);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
