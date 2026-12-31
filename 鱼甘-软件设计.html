@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="曜镜-基底.css">
   <link rel="stylesheet" href="档案-版式.css">
   <link rel="stylesheet" href="软件-曜镜展台.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body class="archive-page theme-obsidian" data-section="apps">
   <!-- 极细极光阅读进度光丝 -->
@@ -569,8 +570,15 @@
               </p>
 
               <form class="yg-trial-form" id="ygTrialForm">
-                <input class="yg-input" id="ygRegAccount" type="text" placeholder="输入邮箱或 11 位手机号（如 name@example.com）" autocomplete="username" required>
-                <input class="yg-input" id="ygRegPassword" type="password" placeholder="设置登录密码（至少 6 位字符）" autocomplete="new-password" minlength="6" required>
+                <input class="yg-input" id="ygRegAccount" type="text" placeholder="输入真实邮箱（如 name@qq.com）或 11 位手机号" autocomplete="username" required>
+                <input class="yg-input" id="ygRegPassword" type="password" placeholder="设置登录密码（至少 6 位，禁止简单弱密码）" autocomplete="new-password" minlength="6" required>
+                <div id="ygOtpRow" style="display:none;gap:8px;align-items:center;">
+                  <input class="yg-input" id="ygRegOtp" type="text" inputmode="numeric" maxlength="6" placeholder="输入邮箱收到的 6 位数字验证码" autocomplete="one-time-code" style="flex:1;min-width:0;">
+                  <button type="button" class="yg-copy-mini" id="ygSendOtpBtn" style="height:44px;padding:0 14px;white-space:nowrap;cursor:pointer;border-radius:10px;font-size:12px;">发送验证码</button>
+                </div>
+                <div id="ygTsWrap" style="margin:2px 0;min-height:66px;display:flex;align-items:center;">
+                  <div id="ygTsWidget"></div>
+                </div>
                 <div class="yg-err" id="ygRegErr" role="alert"></div>
                 <button class="yg-submit-btn" id="ygRegSubmit" type="submit">立即注册 · 免费领 1.0 GB</button>
               </form>
