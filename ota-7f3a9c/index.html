@@ -15,8 +15,8 @@
       padding: 20px;
     }
     .card {
-      width: 100%; max-width: 410px; padding: 28px 22px 24px; border-radius: 26px;
-      background: rgba(16, 20, 29, 0.86); border: 1px solid rgba(255,255,255,0.09);
+      width: 100%; max-width: 420px; padding: 28px 22px 24px; border-radius: 26px;
+      background: rgba(16, 20, 29, 0.88); border: 1px solid rgba(255,255,255,0.09);
       box-shadow: 0 24px 64px rgba(0,0,0,0.65); text-align: center;
     }
     .icon {
@@ -26,17 +26,18 @@
     h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.2px; }
     .meta { font-size: 13px; color: #9aa7bd; margin-bottom: 18px; line-height: 1.55; }
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px;
       background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.28);
       margin-bottom: 14px;
     }
     .btn {
       display: block; width: 100%; padding: 14px 16px; border-radius: 15px; text-decoration: none;
-      font-size: 16px; font-weight: 600; margin-bottom: 10px; transition: transform .12s ease;
+      font-size: 15px; font-weight: 600; margin-bottom: 10px; transition: transform .12s ease;
     }
     .btn:active { transform: scale(0.985); }
     .primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
     .secondary { background: rgba(255,255,255,0.07); color: #dce5f4; border: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
+    .ghost { background: rgba(255,255,255,0.03); color: #94a3b8; border: 1px solid rgba(255,255,255,0.07); font-size: 13px; padding: 11px 14px; }
     .warn {
       display: none; margin: 0 0 14px; padding: 11px 12px; border-radius: 12px; text-align: left;
       background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
@@ -44,7 +45,7 @@
     }
     .note {
       margin-top: 14px; padding: 12px; border-radius: 13px; text-align: left;
-      background: rgba(255,255,255,0.04); color: #9aa7bd; font-size: 12px; line-height: 1.6;
+      background: rgba(255,255,255,0.04); color: #9aa7bd; font-size: 12px; line-height: 1.65;
     }
     code { color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
   </style>
@@ -52,22 +53,23 @@
 <body>
   <main class="card">
     <img class="icon" src="icon.png" alt="Yugan">
-    <h1>Yugan</h1>
-    <div class="badge">v4.4.4 (34) · 规范单包重签版 · 2.4 MB</div>
+    <h1>Yugan v4.4.4</h1>
+    <div class="badge">官方 codesign 规范全签版（含 VPN + 灵动岛）</div>
     <div class="meta">
-      App ID: <code>io.armadillo3656.seaweed4662</code><br>
-      设备限制: iPhone 12 (<code>…0E3A001E</code>) · iOS 17+
+      主包: <code>io.armadillo3656.seaweed4662</code><br>
+      扩展: <code>.tunnel</code> · <code>.widgets</code> · iPhone 12 (<code>…0E3A001E</code>)
     </div>
     <div id="inapp" class="warn">
       检测到内置浏览器（微信/QQ等）。请点右上角 <strong>…</strong> 选择 <strong>「在 Safari 中打开」</strong>，再点安装。
     </div>
-    <a class="btn primary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.xml">点击直接安装到桌面</a>
-    <a class="btn secondary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.plist">备用链接安装（manifest.plist）</a>
-    <a class="btn secondary" href="Yugan.ipa" download="Yugan-4.4.4-signed.ipa">直接下载已签名 IPA</a>
+    <a class="btn primary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest-full.xml">安装完整扩展全签版（含 VPN · 12 MB）</a>
+    <a class="btn secondary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.xml">对照：安装纯净单包版（无扩展 · 2.4 MB）</a>
+    <a class="btn ghost" href="Yugan-Full.ipa" download="Yugan-Full-4.4.4-signed.ipa">下载完整扩展全签 IPA 文件</a>
     <div class="note">
-      1. 使用 Apple 官方 <code>codesign</code> 规范重签，已清理 35+ 条非法权限并严格对齐 App ID。<br>
-      2. 点安装后回到桌面查看进度；若首次安装请确认 <strong>设置 → 隐私与安全性 → 开发者模式</strong> 已开启。<br>
-      3. 因当前描述文件为显式单包名（无子扩展描述文件），此包为纯净主程序版（不含 Tunnel 扩展），用于验证正常安装与启动不闪退。
+      <strong>测试说明：</strong><br>
+      1. 请先卸载手机上旧版/闪退的 Yugan，再用 <strong>Safari</strong> 点击蓝色按钮安装。<br>
+      2. 已由内向外规范全签 <code>YuganTunnel</code> + <code>YuganWidgets</code> + 主包，剔除 35+ 条非法权限并对齐子包名。<br>
+      3. 若蓝按钮报「无法验证其完整性」，可点下方对照单包版，立刻区分是单包描述文件扩展限制还是设备系统版本问题。
     </div>
   </main>
   <script>
