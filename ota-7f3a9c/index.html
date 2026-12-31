@@ -1,62 +1,77 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<title>Yugan v4.4.4 · iOS 在线直装</title>
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; background: #000; color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
-    display: flex; align-items: center; justify-content: center; padding: 24px;
-    background-image: radial-gradient(ellipse 80% 45% at 50% 15%, rgba(84,99,255,.26), transparent 70%),
-                      radial-gradient(ellipse 70% 40% at 50% 90%, rgba(30,214,146,.18), transparent 72%);
-  }
-  .card {
-    width: 100%; max-width: 390px; background: rgba(14,15,20,.92);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 30px; padding: 28px 22px;
-    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.75);
-  }
-  .icon {
-    width: 76px; height: 76px; border-radius: 19px; object-fit: cover;
-    border: 1px solid rgba(255,255,255,.16); margin-bottom: 14px;
-  }
-  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
-  .meta { color: #a1a1aa; font-size: 12.5px; margin-bottom: 22px; }
-  .btn {
-    display: block; width: 100%; padding: 14px 18px; border-radius: 999px;
-    font-size: 15px; font-weight: 700; text-decoration: none; margin-bottom: 10px;
-    transition: transform .15s ease, opacity .15s ease;
-  }
-  .btn:active { transform: scale(.97); opacity: .9; }
-  .primary { background: linear-gradient(135deg, #4ade80, #10b981); color: #050507; }
-  .secondary { background: rgba(255,255,255,.09); color: #fff; border: 1px solid rgba(255,255,255,.14); font-weight: 600; font-size: 14px; }
-  .tip {
-    margin-top: 14px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.05);
-    color: #a1a1aa; font-size: 12px; line-height: 1.6; text-align: left;
-  }
-  .warn { display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,.16); border: 1px solid rgba(245,158,11,.42); color: #fde68a; font-size: 12px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Yugan iOS 一次性直装</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 0%, #17233a 0%, #07090e 58%, #040507 100%);
+      color: #f4f7fb; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 410px; padding: 28px 22px 24px; border-radius: 26px;
+      background: rgba(16, 20, 29, 0.86); border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65); text-align: center;
+    }
+    .icon {
+      width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 14px; display: block;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.2px; }
+    .meta { font-size: 13px; color: #9aa7bd; margin-bottom: 18px; line-height: 1.55; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.28);
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: block; width: 100%; padding: 14px 16px; border-radius: 15px; text-decoration: none;
+      font-size: 16px; font-weight: 600; margin-bottom: 10px; transition: transform .12s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+    .secondary { background: rgba(255,255,255,0.07); color: #dce5f4; border: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
+    .warn {
+      display: none; margin: 0 0 14px; padding: 11px 12px; border-radius: 12px; text-align: left;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; font-size: 13px; line-height: 1.5;
+    }
+    .note {
+      margin-top: 14px; padding: 12px; border-radius: 13px; text-align: left;
+      background: rgba(255,255,255,0.04); color: #9aa7bd; font-size: 12px; line-height: 1.6;
+    }
+    code { color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  </style>
 </head>
 <body>
   <main class="card">
-    <img class="icon" src="./icon.png" alt="Yugan">
-    <h1>Yugan v4.4.4</h1>
-    <div class="meta">iOS 一次性直装通道 · 12.0 MB</div>
-    <div id="inapp" class="warn">检测到微信/QQ 内置浏览器，请点击右上角「···」选择「在 Safari 浏览器中打开」后再点击安装。</div>
-    <a class="btn primary" href="itms-services://?action=download-manifest&url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.plist">点击直接安装到桌面</a>
-    <a class="btn secondary" href="https://yugan0208.top/ota-7f3a9c/Yugan.ipa" download="Yugan_4.4.4_Signed.ipa">直接下载 IPA 文件</a>
-    <a class="btn secondary" href="apple-magnifier://install?url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2FYugan.ipa">巨魔 TrollStore 直接安装</a>
-    <div class="tip">
-      1. 请使用 iPhone 自带 <b>Safari</b> 打开本页，点击绿色按钮后在弹窗中选择「安装」。<br>
-      2. 返回手机主屏幕即可看到 Yugan 正在下载安装。
+    <img class="icon" src="icon.png" alt="Yugan">
+    <h1>Yugan</h1>
+    <div class="badge">v4.4.4 (34) · 规范单包重签版 · 2.4 MB</div>
+    <div class="meta">
+      App ID: <code>io.armadillo3656.seaweed4662</code><br>
+      设备限制: iPhone 12 (<code>…0E3A001E</code>) · iOS 17+
+    </div>
+    <div id="inapp" class="warn">
+      检测到内置浏览器（微信/QQ等）。请点右上角 <strong>…</strong> 选择 <strong>「在 Safari 中打开」</strong>，再点安装。
+    </div>
+    <a class="btn primary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.xml">点击直接安装到桌面</a>
+    <a class="btn secondary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.plist">备用链接安装（manifest.plist）</a>
+    <a class="btn secondary" href="Yugan.ipa" download="Yugan-4.4.4-signed.ipa">直接下载已签名 IPA</a>
+    <div class="note">
+      1. 使用 Apple 官方 <code>codesign</code> 规范重签，已清理 35+ 条非法权限并严格对齐 App ID。<br>
+      2. 点安装后回到桌面查看进度；若首次安装请确认 <strong>设置 → 隐私与安全性 → 开发者模式</strong> 已开启。<br>
+      3. 因当前描述文件为显式单包名（无子扩展描述文件），此包为纯净主程序版（不含 Tunnel 扩展），用于验证正常安装与启动不闪退。
     </div>
   </main>
   <script>
-    if (/MicroMessenger|QQ\//i.test(navigator.userAgent)) {
+    if (/MicroMessenger|QQ\/|Alipay|Weibo/i.test(navigator.userAgent)) {
       document.getElementById('inapp').style.display = 'block';
     }
   </script>
