@@ -18,10 +18,13 @@
     customDownloadBase: 'https://yugan0208.top/dl',
     fullFileName: 'Yugan-Full-Unsigned.ipa',
     liteFileName: 'Yugan-LiteUI-Unsigned.ipa',
+    androidFileName: 'Yugan-Android.apk',
     fullSizeLabel: '11.63 MB',
     liteSizeLabel: '2.18 MB',
+    androidSizeLabel: 'Android ARM64/ARMv7',
     fullSha256: 'e9a7252162a82d8d80a665938d5c70f020ca82f1248dc38449e0c853c10ff0e6',
     liteSha256: 'e74a30057c34decc7447b190abee8c854b9179a1e841bfdc2762641970f06bf0',
+    androidSha256: '原生安卓 APK · 免签名直接安装',
     testflightUrl: '',
     otaManifestUrl: '',
     authApiBase: 'https://yugan0208.top',
@@ -1353,10 +1356,13 @@
       tag: RELEASE_CONFIG.tag,
       fullUrl: getReleaseDownloadUrl(RELEASE_CONFIG.fullFileName),
       liteUrl: getReleaseDownloadUrl(RELEASE_CONFIG.liteFileName),
+      androidUrl: getReleaseDownloadUrl(RELEASE_CONFIG.androidFileName),
       fullSize: RELEASE_CONFIG.fullSizeLabel,
       liteSize: RELEASE_CONFIG.liteSizeLabel,
+      androidSize: RELEASE_CONFIG.androidSizeLabel,
       fullSha: RELEASE_CONFIG.fullSha256,
-      liteSha: RELEASE_CONFIG.liteSha256
+      liteSha: RELEASE_CONFIG.liteSha256,
+      androidSha: RELEASE_CONFIG.androidSha256
     };
 
     function formatBytes(bytes) {
@@ -1365,21 +1371,26 @@
 
     function refreshDownloadLinks(animateQr) {
       const isFull = state.variant === 'full';
-      const url = isFull ? liveReleaseData.fullUrl : liveReleaseData.liteUrl;
-      const fname = isFull ? RELEASE_CONFIG.fullFileName : RELEASE_CONFIG.liteFileName;
-      const sizeTxt = isFull ? liveReleaseData.fullSize : liveReleaseData.liteSize;
-      const shaTxt = isFull ? liveReleaseData.fullSha : liveReleaseData.liteSha;
+      const isAndroid = state.variant === 'android';
+      const url = isAndroid ? liveReleaseData.androidUrl : (isFull ? liveReleaseData.fullUrl : liveReleaseData.liteUrl);
+      const fname = isAndroid ? RELEASE_CONFIG.androidFileName : (isFull ? RELEASE_CONFIG.fullFileName : RELEASE_CONFIG.liteFileName);
+      const sizeTxt = isAndroid ? liveReleaseData.androidSize : (isFull ? liveReleaseData.fullSize : liveReleaseData.liteSize);
+      const shaTxt = isAndroid ? liveReleaseData.androidSha : (isFull ? liveReleaseData.fullSha : liveReleaseData.liteSha);
+      const slideIndex = isAndroid ? 2 : (isFull ? 0 : 1);
 
       variantTabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.variant === state.variant)));
-      if (variantSlider) variantSlider.style.transform = `translateX(${isFull ? 0 : 100}%)`;
+      if (variantSlider) variantSlider.style.transform = `translateX(${slideIndex * 100}%)`;
 
-      if (metaVer) metaVer.textContent = `VER ${liveReleaseData.version} (${liveReleaseData.build}) · ${liveReleaseData.tag}`;
+      if (metaVer) metaVer.textContent = isAndroid ? `ANDROID VER 4.4.2 · SING-BOX v1.11.15` : `VER ${liveReleaseData.version} (${liveReleaseData.build}) · ${liveReleaseData.tag}`;
       if (metaFile) metaFile.textContent = fname;
       if (metaSize) metaSize.textContent = sizeTxt;
       if (metaSha) metaSha.textContent = shaTxt.length > 20 ? `SHA256 ${shaTxt.slice(0, 14)}…` : shaTxt;
 
       if (dlPrimaryBtn) {
-        if (RELEASE_CONFIG.testflightUrl) {
+        if (isAndroid) {
+          dlPrimaryBtn.href = url;
+          dlPrimaryBtn.textContent = '↓ 下载 Android 原生安装包 .APK（免签直装）';
+        } else if (RELEASE_CONFIG.testflightUrl) {
           dlPrimaryBtn.href = RELEASE_CONFIG.testflightUrl;
           dlPrimaryBtn.textContent = '↗ 通过 TestFlight 直接安装';
         } else if (RELEASE_CONFIG.otaManifestUrl) {
@@ -1391,6 +1402,8 @@
         }
       }
 
+      const sideloadBar = dlTrollBtn ? dlTrollBtn.parentElement : null;
+      if (sideloadBar) sideloadBar.style.display = isAndroid ? 'none' : '';
       if (dlTrollBtn) dlTrollBtn.href = 'apple-magnifier://install?url=' + encodeURIComponent(url);
       if (dlSideBtn) dlSideBtn.href = 'sidestore://install?url=' + encodeURIComponent(url);
       if (dlAltBtn) dlAltBtn.href = 'altstore://install?url=' + encodeURIComponent(url);
@@ -1408,9 +1421,11 @@
         }
       }
       if (qrHint) {
-        qrHint.textContent = isFull
-          ? 'iPhone 相机扫码直取完整扩展版 IPA（含 sing-box VPN 隧道 + 灵动岛），巨魔 TrollStore 永久免签直装。'
-          : 'iPhone 相机扫码直取纯 UI 免费自签版 IPA，搭配免费 Apple ID（SideStore / AltStore / Sideloadly）¥0 装机。';
+        qrHint.textContent = isAndroid
+          ? '安卓手机相机或浏览器扫码直取 Yugan-Android.apk（内置 sing-box 原生加密隧道、历史订单与真到账收银台），点击即装无需任何签名。'
+          : (isFull
+            ? 'iPhone 相机扫码直取完整扩展版 IPA（含 sing-box VPN 隧道 + 灵动岛），巨魔 TrollStore 永久免签直装。'
+            : 'iPhone 相机扫码直取纯 UI 免费自签版 IPA，搭配免费 Apple ID（SideStore / AltStore / Sideloadly）¥0 装机。');
       }
     }
 
@@ -1430,6 +1445,9 @@
       });
     }
 
+    if (navigator.userAgent && /Android/i.test(navigator.userAgent)) {
+      state.variant = 'android';
+    }
     refreshDownloadLinks(false);
 
     if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
@@ -1444,6 +1462,7 @@
           else if (data.tag_name) liveReleaseData.tag = data.tag_name;
           const fullAsset = data.assets.find((a) => a.name === RELEASE_CONFIG.fullFileName);
           const liteAsset = data.assets.find((a) => a.name === RELEASE_CONFIG.liteFileName);
+          const androidAsset = data.assets.find((a) => a.name === RELEASE_CONFIG.androidFileName);
           if (fullAsset) {
             if (fullAsset.size) liveReleaseData.fullSize = formatBytes(fullAsset.size);
             if (fullAsset.sha256) liveReleaseData.fullSha = fullAsset.sha256;
@@ -1454,7 +1473,15 @@
             if (liteAsset.sha256) liveReleaseData.liteSha = liteAsset.sha256;
             if (!RELEASE_CONFIG.customDownloadBase && liteAsset.browser_download_url) liveReleaseData.liteUrl = liteAsset.browser_download_url;
           }
-          refreshDownloadLinks(false);
+          if (androidAsset) {
+            if (androidAsset.size) liveReleaseData.androidSize = formatBytes(androidAsset.size);
+            if (androidAsset.sha256) liveReleaseData.androidSha = androidAsset.sha256;
+            if (!RELEASE_CONFIG.customDownloadBase && androidAsset.browser_download_url) liveReleaseData.androidUrl = androidAsset.browser_download_url;
+          }
+          if (navigator.userAgent && /Android/i.test(navigator.userAgent)) {
+      state.variant = 'android';
+    }
+    refreshDownloadLinks(false);
         })
         .catch(() => {});
     }
