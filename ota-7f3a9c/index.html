@@ -4,72 +4,73 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <title>Yugan iOS 一次性直装</title>
+  <title>TrollInstallerX 一键安装巨魔</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 0%, #17233a 0%, #07090e 58%, #040507 100%);
+      background: radial-gradient(circle at 50% 0%, #102b2a 0%, #070a0f 58%, #040507 100%);
       color: #f4f7fb; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
       padding: 20px;
     }
     .card {
       width: 100%; max-width: 420px; padding: 28px 22px 24px; border-radius: 26px;
-      background: rgba(16, 20, 29, 0.88); border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(15, 20, 28, 0.9); border: 1px solid rgba(255,255,255,0.09);
       box-shadow: 0 24px 64px rgba(0,0,0,0.65); text-align: center;
     }
     .icon {
-      width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 14px; display: block;
+      width: 78px; height: 78px; border-radius: 18px; margin: 0 auto 14px; display: block;
       box-shadow: 0 10px 26px rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12);
     }
     h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.2px; }
-    .meta { font-size: 13px; color: #9aa7bd; margin-bottom: 18px; line-height: 1.55; }
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.28);
-      margin-bottom: 14px;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(110,231,183,0.3);
+      margin-bottom: 12px;
     }
+    .meta { font-size: 13px; color: #9aa7bd; margin-bottom: 18px; line-height: 1.55; }
     .btn {
-      display: block; width: 100%; padding: 14px 16px; border-radius: 15px; text-decoration: none;
-      font-size: 15px; font-weight: 600; margin-bottom: 10px; transition: transform .12s ease;
+      display: block; width: 100%; padding: 15px 16px; border-radius: 15px; text-decoration: none;
+      font-size: 16px; font-weight: 600; margin-bottom: 10px; transition: transform .12s ease;
     }
     .btn:active { transform: scale(0.985); }
-    .primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
-    .secondary { background: rgba(255,255,255,0.07); color: #dce5f4; border: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
-    .ghost { background: rgba(255,255,255,0.03); color: #94a3b8; border: 1px solid rgba(255,255,255,0.07); font-size: 13px; padding: 11px 14px; }
+    .primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .secondary { background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); font-size: 13px; padding: 12px 14px; }
     .warn {
       display: none; margin: 0 0 14px; padding: 11px 12px; border-radius: 12px; text-align: left;
       background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fde68a; font-size: 13px; line-height: 1.5;
     }
-    .note {
-      margin-top: 14px; padding: 12px; border-radius: 13px; text-align: left;
-      background: rgba(255,255,255,0.04); color: #9aa7bd; font-size: 12px; line-height: 1.65;
+    .steps {
+      margin-top: 14px; padding: 14px; border-radius: 14px; text-align: left;
+      background: rgba(255,255,255,0.04); color: #b8c4d9; font-size: 12.5px; line-height: 1.7;
     }
-    code { color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    .steps strong { color: #f8fafc; }
+    code { color: #6ee7b7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
   </style>
 </head>
 <body>
   <main class="card">
-    <img class="icon" src="icon.png" alt="Yugan">
-    <h1>Yugan v4.4.4</h1>
-    <div class="badge">官方 codesign 规范全签版（含 VPN + 灵动岛）</div>
+    <img class="icon" src="troll-icon.png" alt="TrollInstallerX">
+    <h1>TrollInstallerX v1.0.3</h1>
+    <div class="badge">iPhone 12 · iOS 16.6.1 专属规范签名 · 6.6 MB</div>
     <div class="meta">
-      主包: <code>io.armadillo3656.seaweed4662</code><br>
-      扩展: <code>.tunnel</code> · <code>.widgets</code> · iPhone 12 (<code>…0E3A001E</code>)
+      官方源码构建 · 已签 <code>libxpf.dylib</code> + 内存上限提升<br>
+      设备限制: <code>…0E3A001E</code> · iOS 14.0 ~ 16.6.1
     </div>
     <div id="inapp" class="warn">
       检测到内置浏览器（微信/QQ等）。请点右上角 <strong>…</strong> 选择 <strong>「在 Safari 中打开」</strong>，再点安装。
     </div>
-    <a class="btn primary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest-full.xml">安装完整扩展全签版（含 VPN · 12 MB）</a>
-    <a class="btn secondary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest.xml">对照：安装纯净单包版（无扩展 · 2.4 MB）</a>
-    <a class="btn ghost" href="Yugan-Full.ipa" download="Yugan-Full-4.4.4-signed.ipa">下载完整扩展全签 IPA 文件</a>
-    <div class="note">
-      <strong>测试说明：</strong><br>
-      1. 请先卸载手机上旧版/闪退的 Yugan，再用 <strong>Safari</strong> 点击蓝色按钮安装。<br>
-      2. 已由内向外规范全签 <code>YuganTunnel</code> + <code>YuganWidgets</code> + 主包，剔除 35+ 条非法权限并对齐子包名。<br>
-      3. 若蓝按钮报「无法验证其完整性」，可点下方对照单包版，立刻区分是单包描述文件扩展限制还是设备系统版本问题。
+    <a class="btn primary" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fyugan0208.top%2Fota-7f3a9c%2Fmanifest-troll.xml">点击安装 TrollInstallerX 到桌面</a>
+    <a class="btn secondary" href="TrollInstallerX.ipa" download="TrollInstallerX-1.0.3-signed.ipa">直接下载已签名 IPA 文件</a>
+    <div class="steps">
+      <strong>iOS 16.6.1 安装巨魔 5 步走：</strong><br>
+      1. 确认手机装有系统自带 <strong>「提示（Tips）」</strong> App（若删过先去 App Store 搜“提示”装回，别打开），并确认已开 <strong>设置 → 隐私与安全性 → 开发者模式</strong>。<br>
+      2. 点上方绿色按钮安装，回到桌面打开 <strong>TrollInstallerX</strong>。<br>
+      3. 点 <strong>Install TrollStore</strong>，弹窗选助手时选 <strong>Tips（提示）</strong>（16.6.1 走间接安装，如果第一次跑漏洞重启了重开再点一次即可）。<br>
+      4. 注入成功后回到桌面打开 <strong>「提示（Tips）」</strong> → 点 <strong>Install TrollStore</strong> → 自动注销刷新，桌面出现 <strong>TrollStore（巨魔）</strong>。<br>
+      5. 打开 <strong>TrollStore</strong> 自动装 <code>ldid</code> → 点底部 <strong>Settings → Install Persistence Helper → 选 Tips</strong> 完成保活，之后可删掉 TrollInstallerX。
     </div>
   </main>
   <script>
