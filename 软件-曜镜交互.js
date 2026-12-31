@@ -1459,11 +1459,15 @@
         .catch(() => {});
     }
 
-    // 幕 04 右侧：站内新人注册领 1 GB
+    // 幕 04 右侧：站内新人注册领 1 GB（Cloudflare Turnstile 人机验证 + 严格服务端校验 + 可选 6 位邮箱真验证码，无离线假码兜底）
     const STORAGE_KEY = 'yugan.web.trial1g.v1';
     const regForm = document.getElementById('ygTrialForm');
     const regAccount = document.getElementById('ygRegAccount');
     const regPassword = document.getElementById('ygRegPassword');
+    const regOtpRow = document.getElementById('ygOtpRow');
+    const regOtpInput = document.getElementById('ygRegOtp');
+    const sendOtpBtn = document.getElementById('ygSendOtpBtn');
+    const tsWidgetEl = document.getElementById('ygTsWidget');
     const regErr = document.getElementById('ygRegErr');
     const regSubmit = document.getElementById('ygRegSubmit');
     const regReceipt = document.getElementById('ygRegReceipt');
@@ -1472,6 +1476,76 @@
     const rrCode = document.getElementById('ygRrCode');
     const rrCopy = document.getElementById('ygRrCopy');
     const rrOpenApp = document.getElementById('ygRrOpenApp');
+
+    const authApiBase = (RELEASE_CONFIG.authApiBase || 'https://yugan0208.top').replace(/\/$/, '');
+    let authCfg = { turnstileSitekey: '0x4AAAAAAHK5ixQGBMdWH3R_', turnstileEnabled: true, requireEmailOtp: false, emailOtpReady: false };
+    let tsToken = '';
+    let tsWidgetId = null;
+    let otpCooldownTimer = null;
+
+    function showRegErr(msg) {
+      if (!regErr) return;
+      regErr.textContent = msg;
+      regErr.classList.add('is-show');
+    }
+    function clearRegErr() {
+      if (!regErr) return;
+      regErr.textContent = '';
+      regErr.classList.remove('is-show');
+    }
+    function resetTurnstile() {
+      tsToken = '';
+      if (window.turnstile && tsWidgetId !== null) {
+        try { window.turnstile.reset(tsWidgetId); } catch (_) {}
+      }
+    }
+    function mountTurnstileWidget(tries) {
+      if (!tsWidgetEl || !authCfg.turnstileEnabled || !authCfg.turnstileSitekey) return;
+      if (tsWidgetId !== null) return;
+      if (window.turnstile && typeof window.turnstile.render === 'function') {
+        try {
+          tsWidgetId = window.turnstile.render(tsWidgetEl, {
+            sitekey: authCfg.turnstileSitekey,
+            theme: 'dark',
+            action: 'register',
+            callback: (tok) => { tsToken = tok || ''; clearRegErr(); },
+            'expired-callback': () => { tsToken = ''; },
+            'error-callback': () => { tsToken = ''; }
+          });
+        } catch (_) {}
+      } else if ((tries || 0) < 40) {
+        setTimeout(() => mountTurnstileWidget((tries || 0) + 1), 250);
+      }
+    }
+    function applyAuthConfigUI() {
+      if (regOtpRow) {
+        regOtpRow.style.display = authCfg.requireEmailOtp ? 'flex' : 'none';
+      }
+      if (regOtpInput) {
+        regOtpInput.required = Boolean(authCfg.requireEmailOtp);
+      }
+      if (regAccount && authCfg.requireEmailOtp) {
+        regAccount.placeholder = '输入真实邮箱（将发送 6 位数字验证码）';
+      }
+      mountTurnstileWidget(0);
+    }
+    if (regForm) {
+      applyAuthConfigUI();
+      fetch(authApiBase + '/api/auth/config')
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
+          if (d && d.ok) {
+            authCfg = {
+              turnstileSitekey: d.turnstileSitekey || authCfg.turnstileSitekey,
+              turnstileEnabled: d.turnstileEnabled !== false,
+              requireEmailOtp: Boolean(d.requireEmailOtp),
+              emailOtpReady: Boolean(d.emailOtpReady)
+            };
+            applyAuthConfigUI();
+          }
+        })
+        .catch(() => {});
+    }
 
     function randCode(len) {
       const arr = new Uint8Array(len);
@@ -1484,9 +1558,15 @@
       try { let v = localStorage.getItem(k); if (!v) { v = 'web-' + randCode(14).toLowerCase(); localStorage.setItem(k, v); } return v; }
       catch (_) { return 'web-' + randCode(14).toLowerCase(); }
     }
+    function isValidEmailStr(s) {
+      return /^[a-z0-9._%+-]{2,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(s);
+    }
+    function isValidCnPhoneStr(s) {
+      return /^1[3-9]\d{9}$/.test(s);
+    }
     function renderReceipt(rec, celebrate) {
       if (!regReceipt) return;
-      if (regErr) regErr.classList.remove('is-show');
+      clearRegErr();
       if (rrTitle) rrTitle.textContent = rec.trialGranted ? '✓ 已锁定 1.0 GB 新人免费体验' : '✓ 欢迎回到 Yugan';
       if (rrMember) rrMember.textContent = rec.memberCode;
       if (rrCode) rrCode.textContent = rec.code;
@@ -1503,51 +1583,128 @@
         StardustBurst.fire(r.left + r.width / 2, r.top + r.height / 2, [30, 214, 146]);
       }
     }
-    try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) renderReceipt(JSON.parse(saved), false); } catch (_) {}
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.token && parsed.account) renderReceipt(parsed, false);
+        else localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (_) {}
+
+    if (sendOtpBtn) {
+      sendOtpBtn.addEventListener('click', async () => {
+        clearRegErr();
+        const email = (regAccount ? regAccount.value : '').trim().toLowerCase();
+        if (!isValidEmailStr(email)) {
+          showRegErr('请先输入真实有效的邮箱地址');
+          return;
+        }
+        if (authCfg.turnstileEnabled && !tsToken) {
+          showRegErr('请先完成下方人机安全验证后再发送验证码');
+          return;
+        }
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = '发送中…';
+        try {
+          const resp = await fetch(authApiBase + '/api/auth/send-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, turnstileToken: tsToken })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) {
+            showRegErr(data.error || '验证码发送失败，请重试');
+            resetTurnstile();
+            sendOtpBtn.disabled = false;
+            sendOtpBtn.textContent = '发送验证码';
+            return;
+          }
+          resetTurnstile();
+          let left = 60;
+          sendOtpBtn.textContent = left + 's 后重发';
+          if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+          otpCooldownTimer = setInterval(() => {
+            left--;
+            if (left <= 0) {
+              clearInterval(otpCooldownTimer);
+              otpCooldownTimer = null;
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.textContent = '重新发送';
+            } else {
+              sendOtpBtn.textContent = left + 's 后重发';
+            }
+          }, 1000);
+        } catch (_) {
+          showRegErr('网络异常，无法发送验证码，请稍后重试');
+          resetTurnstile();
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = '发送验证码';
+        }
+      });
+    }
 
     if (regForm) {
       regForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (regErr) regErr.classList.remove('is-show');
+        clearRegErr();
         const account = (regAccount ? regAccount.value : '').trim().toLowerCase();
         const password = regPassword ? regPassword.value : '';
-        if (account.length < 4) {
-          if (regErr) { regErr.textContent = '请输入有效的邮箱或 11 位手机号'; regErr.classList.add('is-show'); }
+        const emailCode = (regOtpInput ? regOtpInput.value : '').trim();
+
+        if (authCfg.requireEmailOtp) {
+          if (!isValidEmailStr(account)) {
+            showRegErr('当前已开启邮箱验证，请输入真实有效的邮箱地址');
+            return;
+          }
+          if (!/^\d{6}$/.test(emailCode)) {
+            showRegErr('请输入邮箱收到的 6 位数字验证码');
+            return;
+          }
+        } else if (!isValidEmailStr(account) && !isValidCnPhoneStr(account)) {
+          showRegErr('请输入真实有效的邮箱地址或 11 位中国大陆手机号');
           return;
         }
         if (password.length < 6) {
-          if (regErr) { regErr.textContent = '登录密码至少需要 6 位字符'; regErr.classList.add('is-show'); }
+          showRegErr('登录密码至少需要 6 位字符');
           return;
         }
-        if (regSubmit) { regSubmit.disabled = true; regSubmit.textContent = '正在签发 1.0 GB 体验凭证…'; }
+        if (authCfg.turnstileEnabled && !tsToken) {
+          showRegErr('请先完成下方人机安全验证后再注册');
+          return;
+        }
+
+        if (regSubmit) { regSubmit.disabled = true; regSubmit.textContent = '安全核验与注册中…'; }
         try {
-          const apiBase = (RELEASE_CONFIG.authApiBase || '').replace(/\/$/, '');
-          if (apiBase) {
-            try {
-              const resp = await fetch(apiBase + '/api/auth/register', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ account, password, deviceFingerprint: getWebFp() })
-              });
-              if (resp.ok) {
-                const data = await resp.json();
-                if (data && data.ok) {
-                  const rec = { account, memberCode: data.memberCode || 'YG-' + randCode(6), code: data.trialCode || 'YUGAN-1G-' + randCode(6), token: data.token || '', trialGranted: data.trialGranted !== false };
-                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch (_) {}
-                  renderReceipt(rec, true);
-                  return;
-                } else if (data && data.error) {
-                  if (regErr) { regErr.textContent = data.error; regErr.classList.add('is-show'); }
-                  return;
-                }
-              }
-            } catch (_) {}
+          const resp = await fetch(authApiBase + '/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              account,
+              password,
+              deviceFingerprint: getWebFp(),
+              turnstileToken: tsToken,
+              emailCode
+            })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data || !data.ok) {
+            showRegErr((data && data.error) || ('注册被拒绝（HTTP ' + resp.status + '），请检查信息后重试'));
+            resetTurnstile();
+            return;
           }
-          let existing = null;
-          try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) existing = JSON.parse(raw); } catch (_) {}
-          if (existing && existing.account === account) { renderReceipt(existing, true); return; }
-          const rec = { account, memberCode: 'YG-' + randCode(6), code: 'YUGAN-1G-' + randCode(6), token: '', trialGranted: !existing };
+          const rec = {
+            account,
+            memberCode: data.memberCode || '',
+            code: data.trialCode || '',
+            token: data.token || '',
+            trialGranted: data.trialGranted !== false
+          };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch (_) {}
           renderReceipt(rec, true);
+        } catch (_) {
+          showRegErr('安全验证服务连接异常，请稍后重试（已禁止离线注册）');
+          resetTurnstile();
         } finally {
           if (regSubmit) { regSubmit.disabled = false; regSubmit.textContent = '立即注册 · 免费领 1.0 GB'; }
         }
